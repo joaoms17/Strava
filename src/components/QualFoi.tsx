@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'wouter'
 import { supabase } from '../lib/supabase'
 import { postApi } from '../lib/api'
 import { runBusy } from '../lib/busy'
@@ -8,51 +7,37 @@ import { emitDataChanged, useDataVersion } from '../lib/events'
 import { shiftDate } from '../lib/day'
 import { fmtDayShort, timeOf } from '../lib/format'
 import { kcalOfWorkout, workoutTitle } from '../lib/workout-actions'
-import { ensurePlanFavorite, usePlanoTreino } from '../lib/plano-treino'
-import {
-  QUAL_FOI_DAYS,
-  askWhichWorkout,
-  dayLabel,
-  qualFoiPatch,
-  qualFoiUndo,
-  type QualFoiChoice,
-} from '../../api/_lib/rules/plano-treino'
+import { useSplits } from '../lib/splits'
+import { QUAL_FOI_DAYS, askWhichWorkout, qualFoiPatch, qualFoiUndo, type QualFoiChoice } from '../../api/_lib/rules/splits'
 import { OTHER_SPORTS, SPORT_LABEL, type OtherSport } from '../../api/_lib/rules/targets'
-import type { Workout } from '../lib/types'
+import type { Favorite, Workout } from '../lib/types'
 import { WORKOUT_LIST_COLUMNS, fromListRows } from '../lib/treino-lista'
 import { chip } from './ui/Chips'
 import Icon from './ui/Icon'
-import { dayTone } from './plano/PlanoViews'
 
 // «Qual foi?» (decisão 306): um treino que chegou sozinho (o relógio, um
-// print) e ainda não é um dos teus responde-se num toque — o dia do plano,
-// Bicicleta ou Outro —, com Anular. Só para quem tem plano de treino (o
-// João); sem plano fica o de sempre (a folha do treino pergunta).
-export function QualFoiQuestion({ workout: w, onDone }: { workout: Workout; onDone?: () => void }) {
-  const plan = usePlanoTreino()
+// print) e ainda não é um dos teus responde-se num toque — um dos teus
+// splits, Bicicleta ou Outro —, com Anular. Só para quem tem 2 ou mais
+// splits (o João); sem eles fica o de sempre (a folha do treino pergunta).
+export function QualFoiQuestion({ workout: w, splits, onDone }: { workout: Workout; splits: Favorite[]; onDone?: () => void }) {
   const toast = useToast()
-  const [, navigate] = useLocation()
   const [other, setOther] = useState(false)
-  if (!plan) return null
+  if (splits.length < 2) return null
 
   const when = `${fmtDayShort(w.date)}${w.started_at && !w.raw?.hora_estimada ? `, ${timeOf(w.started_at)}` : ''}`
 
-  function answer(choice: QualFoiChoice | { kind: 'dia-plano'; n: number }) {
+  function answer(choice: QualFoiChoice) {
     void runBusy('A guardar…', async () => {
       try {
-        let real: QualFoiChoice
-        let label: string
-        if (choice.kind === 'dia-plano') {
-          const day = plan!.dias.find((d) => d.n === choice.n)!
-          real = { kind: 'dia', n: day.n, favoriteId: await ensurePlanFavorite(day) }
-          label = dayLabel(day)
-        } else {
-          real = choice
-          label = choice.kind === 'bike' ? 'Bicicleta' : SPORT_LABEL[choice.kind === 'outro' ? choice.sport : 'outro']
-        }
+        const label =
+          choice.kind === 'split'
+            ? (splits.find((f) => f.id === choice.favoriteId)?.name ?? 'Ginásio')
+            : choice.kind === 'bike'
+              ? 'Bicicleta'
+              : SPORT_LABEL[choice.sport]
         const { workout } = await postApi<{ workout: Workout }>('/api/workout/update', {
           workout_id: w.id,
-          ...qualFoiPatch(w, real),
+          ...qualFoiPatch(w, choice),
         })
         emitDataChanged()
         onDone?.()
@@ -71,9 +56,6 @@ export function QualFoiQuestion({ workout: w, onDone }: { workout: Workout; onDo
               }
             },
           },
-          ...(real.kind === 'dia'
-            ? [{ label: 'Registar as séries', run: () => navigate(`/treino/ginasio?id=${w.id}&fav=${real.kind === 'dia' ? real.favoriteId : ''}`) }]
-            : []),
         ])
       } catch (err) {
         toast(err instanceof Error ? err.message : 'Não consegui gravar. Tenta outra vez.')
@@ -84,19 +66,16 @@ export function QualFoiQuestion({ workout: w, onDone }: { workout: Workout; onDo
   return (
     <div className="space-y-2">
       <div className="grid gap-2">
-        {plan.dias.map((d) => {
-          const tone = dayTone(d.n)
-          return (
-            <button
-              key={d.n}
-              onClick={() => answer({ kind: 'dia-plano', n: d.n })}
-              className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-bg px-3 text-left text-[1rem] font-semibold"
-            >
-              <span className={`num w-5 text-center text-[1.375rem] ${tone.text}`}>{d.n}</span>
-              <span className="min-w-0 flex-1 truncate">{dayLabel(d, true)}</span>
-            </button>
-          )
-        })}
+        {splits.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => answer({ kind: 'split', favoriteId: f.id })}
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-bg px-3 text-left text-[1rem] font-semibold"
+          >
+            <Icon name="dumbbell" size={18} />
+            <span className="min-w-0 flex-1 truncate">{f.name}</span>
+          </button>
+        ))}
       </div>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => answer({ kind: 'bike' })} className={chip(false, 'cta')}>
@@ -138,7 +117,8 @@ export default function QualFoi({
   onCount?: (count: number) => void
   workouts?: Workout[]
 }) {
-  const plan = usePlanoTreino()
+  const splits = useSplits()
+  const asks = splits.length >= 2
   const version = useDataVersion()
   const [fetched, setFetched] = useState<Workout[]>([])
 
@@ -155,17 +135,17 @@ export default function QualFoi({
   }, [today, !given])
 
   useEffect(() => {
-    if (plan) void load()
-  }, [load, version, !!plan])
+    if (asks) void load()
+  }, [load, version, asks])
 
   const workouts = given ?? fetched
-  const all = plan ? askWhichWorkout(workouts, today) : []
+  const all = asks ? askWhichWorkout(workouts, today) : []
   const count = all.length
   useEffect(() => {
     onCount?.(count)
   }, [count, onCount])
 
-  if (!plan || hidden) return null
+  if (!asks || hidden) return null
   const ask = all.slice(0, max)
   if (ask.length === 0) return null
 
@@ -187,7 +167,7 @@ export default function QualFoi({
               </span>
             </p>
           </div>
-          <QualFoiQuestion workout={w} onDone={() => void load()} />
+          <QualFoiQuestion workout={w} splits={splits} onDone={() => void load()} />
         </div>
       ))}
     </section>

@@ -17,7 +17,8 @@ import LoadChart from '../components/LoadChart'
 import { useAutoSync } from '../lib/intervals'
 import { useLocation } from 'wouter'
 import WorkoutLogOptions from '../components/WorkoutLogOptions'
-import PlanoTreinoCard from '../components/PlanoTreinoCard'
+import SplitHoje from '../components/SplitHoje'
+import { useSplits } from '../lib/splits'
 import QualFoi from '../components/QualFoi'
 import PendingInfo from '../components/PendingInfo'
 import { duplicatePairs, mergeSessions, possibleDuplicates, zoneMinutes } from '../../api/_lib/rules/sessoes'
@@ -55,6 +56,7 @@ export default function Treino() {
   // Os treinos não se leram (sem rede): diz-se, em vez de «Ainda sem treinos» (T11).
   const [failed, setFailed] = useState(false)
   const gymQueue = useGymQueue()
+  const splits = useSplits()
   useAutoSync()
 
   const load = useCallback(async () => {
@@ -304,9 +306,9 @@ export default function Treino() {
         <p className="-mt-2 text-[0.875rem] text-dim">{weekZone2} min em zona 2 (ritmo leve, aeróbio) esta semana.</p>
       )}
 
-      <WorkoutLogOptions />
+      <SplitHoje splits={splits} workouts={workouts} today={today} />
 
-      <PlanoTreinoCard />
+      <WorkoutLogOptions />
 
       <PendingInfo workouts={workouts} today={today} />
 
