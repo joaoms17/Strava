@@ -1,6 +1,6 @@
 // «Dizer o treino»: o que a IA percebeu de um texto ou de um áudio sobre um
-// treino, arrumado para gravar (sessão, séries do ginásio) e para guardar
-// como um dos teus treinos. Sem supabase nem node.
+// treino, arrumado para gravar (a sessão) e para guardar como um dos teus
+// treinos. Sem supabase nem node.
 import { OTHER_SPORTS, isOtherSport, type OtherSport } from './targets.js'
 
 export const SAID_TYPES = ['bike', 'strength', 'other'] as const
@@ -84,34 +84,6 @@ export function cleanSaid(raw: unknown, today: string): SaidWorkout {
   }
 }
 
-// As séries para /api/workout/strength (uma série sem nada conta como 1).
-export function strengthSets(exercises: SaidExercise[]) {
-  return exercises.flatMap((e) =>
-    (e.sets.length ? e.sets : [{ reps: null, load_kg: null }]).map((s, i) => ({
-      exercise: e.name,
-      set_index: i + 1,
-      reps: s.reps,
-      load_kg: s.load_kg,
-      rpe: null,
-    })),
-  )
-}
-
-// Para guardar como um dos teus treinos: séries, repetições (mín.–máx. do que
-// fizeste) e a carga mais alta.
-export function favoriteExercises(exercises: SaidExercise[]) {
-  return exercises.map((e) => {
-    const reps = e.sets.map((s) => s.reps).filter((n): n is number => n != null && n > 0)
-    const loads = e.sets.map((s) => s.load_kg).filter((n): n is number => n != null && n > 0)
-    return {
-      name: e.name,
-      sets: Math.max(1, e.sets.length),
-      rep_min: reps.length ? Math.min(...reps) : 8,
-      rep_max: reps.length ? Math.max(...reps) : 12,
-      load_kg: loads.length ? Math.max(...loads) : null,
-    }
-  })
-}
 
 // Uma linha curta do que foi percebido: «Ginásio · 4 exercícios · 50 min».
 export function saidSummary(w: SaidWorkout, sportLabel: (s: OtherSport) => string): string {

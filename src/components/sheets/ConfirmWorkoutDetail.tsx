@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { QualFoiQuestion } from '../QualFoi'
-import { usePlanoTreino } from '../../lib/plano-treino'
-import { askWhichWorkout } from '../../../api/_lib/rules/plano-treino'
-import { useLocation } from 'wouter'
+import { askWhichWorkout, strengthFavorites } from '../../../api/_lib/rules/splits'
 import { supabase } from '../../lib/supabase'
 import { postApi } from '../../lib/api'
 import { useSheet } from '../../lib/sheet'
@@ -45,7 +43,6 @@ const clock = (w: Workout) => (w.started_at && !startGuessed(w) ? timeOf(w.start
 // ConfirmWorkoutSheet (T17).
 export default function WorkoutDetail({ id }: { id: string }) {
   const sheet = useSheet()
-  const [, navigate] = useLocation()
   const toast = useToast()
   const profile = useReadyProfile()
   const today = nutritionalDay(new Date(), profile.nutrition_day_cutoff_hour)
@@ -64,7 +61,6 @@ export default function WorkoutDetail({ id }: { id: string }) {
   const [templates, setTemplates] = useState<Favorite[]>([])
   // O mesmo treino registado duas vezes nesse dia: «Juntar os dois» (T1).
   const [pair, setPair] = useState<[Workout, Workout] | null>(null)
-  const plan = usePlanoTreino()
 
   // `keepEdits`: depois de um toque que grava logo («Qual dos teus treinos
   // foi?», «Qual foi?»), o que estava a ser corrigido e ainda não foi
@@ -120,7 +116,13 @@ export default function WorkoutDetail({ id }: { id: string }) {
   }
 
   const w = workout
-  const asked = plan != null && askWhichWorkout([w], today).length > 0
+  // Os teus splits (os treinos de força): com 2 ou mais, um treino
+  // automático sem resposta pergunta «Qual foi?» com eles (decisão 306).
+  const splits = strengthFavorites(templates)
+  const asked = splits.length >= 2 && askWhichWorkout([w], today).length > 0
+  // Num ginásio, «Qual dos teus treinos foi?» oferece os splits (quando os
+  // há); nos outros, os teus treinos todos (o mesmo tipo primeiro).
+  const choices = w.type === 'strength' && splits.length > 0 ? splits : sortTemplates(templates, w)
   const kindChanged = kind !== kindOf(w)
   const kcalChanged = kcalDevice !== str(w.kcal_device ?? w.raw?.calories ?? null) && (toInt(kcalDevice) ?? 0) > 0
   const whenChanged = day !== w.date || time !== clock(w)
@@ -235,19 +237,18 @@ export default function WorkoutDetail({ id }: { id: string }) {
           </div>
         )}
 
-        {/* Com plano de treino, um treino automático sem resposta pergunta «Qual foi?» com os dias do plano (decisão 306). */}
         {asked && (
           <div className="space-y-2">
             <p className="label">Qual foi?</p>
-            <QualFoiQuestion workout={w} onDone={() => void load(dirty)} />
+            <QualFoiQuestion workout={w} splits={splits} onDone={() => void load(dirty)} />
           </div>
         )}
 
-        {!asked && !w.deleted_at && templates.length > 0 && (
+        {!asked && !w.deleted_at && choices.length > 0 && (
           <div className="space-y-2">
             <p className="label">{w.favorite_id ? 'Treino' : 'Qual dos teus treinos foi?'}</p>
             <div className="flex flex-wrap gap-2">
-              {sortTemplates(templates, w).map((f) => (
+              {choices.map((f) => (
                 <button
                   key={f.id}
                   onClick={() =>
@@ -347,9 +348,6 @@ export default function WorkoutDetail({ id }: { id: string }) {
                   </label>
                   {!time && <span className="text-[0.8125rem]">(sem hora: 18:00)</span>}
                 </div>
-                {w.type === 'strength' && type !== 'strength' && (
-                  <p className="text-[0.8125rem] text-attn">As séries registadas ficam, mas deixam de aparecer no ginásio.</p>
-                )}
               </div>
             </details>
             {(w.cadence != null || w.distance_km != null || w.aerobic_te != null) && (
@@ -367,18 +365,6 @@ export default function WorkoutDetail({ id }: { id: string }) {
               </p>
             )}
 
-            {w.type === 'strength' && (
-              <button
-                onClick={() =>
-                  // Substitui o endereço da folha: fechar e navegar ao mesmo
-                  // tempo corria o risco de o «voltar» desfazer a navegação.
-                  navigate(`/treino/ginasio?id=${w.id}${w.favorite_id ? `&fav=${w.favorite_id}` : ''}`, { replace: true })
-                }
-                className="min-h-12 w-full rounded-xl border border-line text-[0.9375rem]"
-              >
-                {w.source === 'intervals' ? 'Registar as séries' : 'Ver e corrigir as séries'}
-              </button>
-            )}
             <div className="grid grid-cols-2 gap-2">
               {/* O print junta-se a este treino, mesmo com outra duração (T14). */}
               <ShotButton

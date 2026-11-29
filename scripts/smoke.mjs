@@ -23,7 +23,7 @@ const probes = [
   ['GET', '/api/food/barcode/5601234567890'],
   ['POST', '/api/workout/save'],
   ['POST', '/api/workout/shot'],
-  ['POST', '/api/workout/strength'],
+  ['POST', '/api/workout/suggest'],
   ['POST', '/api/workout/sync'],
   ['POST', '/api/health/daily'],
   ['GET', '/api/cron/daily'],

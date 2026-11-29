@@ -26,7 +26,7 @@ export type SheetName =
   | 'pergunta'
   | 'projecao'
   | 'mes'
-  | 'plano'
+  | 'treino-split'
 
 export function useSheet() {
   const [location, navigate] = useLocation()

@@ -10,19 +10,17 @@ import { workoutTitle } from '../lib/workout-actions'
 import { mondayOf } from '../../api/_lib/rules/manutencao'
 import { bikeSuggestion, nextBikeTarget } from '../../api/_lib/rules/progressao-bike'
 import { fmtSleep, hasSleep, poorNight, type NightSleep } from '../../api/_lib/rules/sono'
-import type { ExerciseLogRow, Favorite, Workout, WorkoutImport } from '../lib/types'
+import type { Favorite, Workout, WorkoutImport } from '../lib/types'
 import Icon from '../components/ui/Icon'
 import BikeHrChart from '../components/BikeHrChart'
-import LoadChart from '../components/LoadChart'
 import { useAutoSync } from '../lib/intervals'
-import { useLocation } from 'wouter'
 import WorkoutLogOptions from '../components/WorkoutLogOptions'
-import PlanoTreinoCard from '../components/PlanoTreinoCard'
+import SplitHoje from '../components/SplitHoje'
+import { useSplits } from '../lib/splits'
 import QualFoi from '../components/QualFoi'
 import PendingInfo from '../components/PendingInfo'
 import { duplicatePairs, mergeSessions, possibleDuplicates, zoneMinutes } from '../../api/_lib/rules/sessoes'
 import Duplicado from '../components/Duplicado'
-import { useGymQueue } from '../lib/ginasio-fila'
 import { workoutOrigin } from '../lib/treino-origem'
 import { usesBikePower, wattsChoices } from '../lib/bicicleta'
 import { OLDER_PAGE, WORKOUT_LIST_COLUMNS, fromListRows } from '../lib/treino-lista'
@@ -32,11 +30,10 @@ interface TreinoData {
   workouts: Workout[]
   favorites: Favorite[]
   pending: WorkoutImport[]
-  logs: ExerciseLogRow[]
   sleep: NightSleep | null
 }
 
-// Treino: o plano da semana, registar (um print do relógio ou de outra app, ou
+// Treino: o split de hoje, registar (um print do relógio ou de outra app, ou
 // dizer/escrever o que fizeste) e ver o que gastou e como progride. Os treinos
 // do relógio chegam sozinhos (Definições › Ligações).
 export default function Treino() {
@@ -51,14 +48,13 @@ export default function Treino() {
   const [older, setOlder] = useState<Workout[] | null>(null)
   const [olderMore, setOlderMore] = useState(false)
   const [olderBusy, setOlderBusy] = useState(false)
-  const [, navigate] = useLocation()
   // Os treinos não se leram (sem rede): diz-se, em vez de «Ainda sem treinos» (T11).
   const [failed, setFailed] = useState(false)
-  const gymQueue = useGymQueue()
+  const splits = useSplits()
   useAutoSync()
 
   const load = useCallback(async () => {
-    const [{ data: workouts, error }, { data: favorites }, { data: pending }, { data: logs }, { data: health }] = await Promise.all([
+    const [{ data: workouts, error }, { data: favorites }, { data: pending }, { data: health }] = await Promise.all([
       supabase
         .from('workouts_active')
         // Só as colunas usadas, sem os JSON em bruto (P5).
@@ -78,12 +74,6 @@ export default function Treino() {
         .in('status', ['a_ler', 'por_confirmar', 'erro'])
         .order('created_at', { ascending: false })
         .limit(30),
-      // As séries mais recentes (as mais antigas ficavam e as de agora saíam do gráfico).
-      supabase
-        .from('exercise_log')
-        .select('workout_id,exercise,set_index,reps,load_kg,rpe,created_at')
-        .order('created_at', { ascending: false })
-        .limit(600),
       supabase.from('health_daily').select('*').eq('date', today).maybeSingle(),
     ])
     if (error) {
@@ -99,7 +89,6 @@ export default function Treino() {
       pending: ((pending ?? []) as WorkoutImport[]).filter(
         (row) => row.status === 'por_confirmar' || Date.now() - Date.parse(row.created_at) < 7 * 86_400_000,
       ),
-      logs: ((logs ?? []) as ExerciseLogRow[]).reverse(),
       sleep: hasSleep(health as Partial<NightSleep> | null) ? (health as NightSleep) : null,
     })
   }, [today])
@@ -130,33 +119,9 @@ export default function Treino() {
     return () => clearInterval(timer)
   }, [reading.map((r) => r.id).join(','), load])
 
-  const queueBanner = gymQueue.queued.length > 0 && (
-    <section className="space-y-2" aria-label="Por enviar">
-      {gymQueue.queued.map((q) => (
-        <div key={q.client_id} className="space-y-2 rounded-[18px] border border-attn/50 bg-attn/10 p-4">
-          <p className="text-[1rem]">
-            <span className="font-semibold">{q.label}</span>
-            {q.error ? `: não foi aceite (${q.error})` : ': por enviar, vai sozinho quando houver rede.'}
-          </p>
-          {q.error && (
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => gymQueue.retry(q)} className="min-h-12 rounded-xl border border-line text-[0.9375rem]">
-                Tentar outra vez
-              </button>
-              <button onClick={() => gymQueue.discard(q)} className="min-h-12 rounded-xl border border-line text-[0.9375rem] text-pain">
-                Descartar
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
-    </section>
-  )
-
   if (failed && !data) {
     return (
       <div className="space-y-4 pt-1">
-        {queueBanner}
         <div className="space-y-3 rounded-[18px] border border-line bg-surface p-4">
           <p className="text-[1rem]">
             <span className="block font-semibold">Não consegui ler os teus treinos.</span>
@@ -188,12 +153,10 @@ export default function Treino() {
   const pairs = duplicatePairs(sessions.filter((w) => w.date >= shiftDate(today, -13))).reverse().slice(0, 3)
 
   const openWorkout = (w: Workout & { parts?: Workout[] }) =>
-    w.type === 'strength' && data.logs.some((l) => l.workout_id === w.id)
-      ? navigate(`/treino/ginasio?id=${w.id}`)
-      : sheet.open('confirmar-treino', {
-          id: w.id,
-          ...((w.parts?.length ?? 0) > 1 ? { partes: w.parts!.map((p) => p.id).join(',') } : {}),
-        })
+    sheet.open('confirmar-treino', {
+      id: w.id,
+      ...((w.parts?.length ?? 0) > 1 ? { partes: w.parts!.map((p) => p.id).join(',') } : {}),
+    })
 
 
   const bikes = sessions.filter((w) => w.type === 'bike')
@@ -254,7 +217,6 @@ export default function Treino() {
 
   return (
     <div className="space-y-4 pt-1">
-      {queueBanner}
       {failed && (
         <p className="rounded-xl bg-attn/15 px-3 py-2 text-[0.9375rem] text-attn">
           Sem rede: estes são os treinos da última vez que li.
@@ -304,9 +266,9 @@ export default function Treino() {
         <p className="-mt-2 text-[0.875rem] text-dim">{weekZone2} min em zona 2 (ritmo leve, aeróbio) esta semana.</p>
       )}
 
-      <WorkoutLogOptions />
+      <SplitHoje splits={splits} workouts={workouts} today={today} />
 
-      <PlanoTreinoCard />
+      <WorkoutLogOptions />
 
       <PendingInfo workouts={workouts} today={today} />
 
@@ -406,13 +368,6 @@ export default function Treino() {
         <section className="space-y-2">
           <p className="label">Progressão na bicicleta</p>
           <BikeHrChart workouts={workouts} />
-        </section>
-      )}
-
-      {data.logs.length > 0 && (
-        <section className="space-y-2">
-          <p className="label">Cargas no ginásio</p>
-          <LoadChart logs={data.logs} workoutDates={new Map(workouts.map((w) => [w.id, w.date]))} />
         </section>
       )}
     </div>

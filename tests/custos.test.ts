@@ -117,6 +117,8 @@ describe('limites da IA', () => {
     expect(VISION_KINDS).toContain('evolution')
     expect(VISION_KINDS).toContain('training_week')
     expect(VISION_KINDS).not.toContain('meal_text')
+    // A sugestão do treino é texto (Haiku): não conta para o limite das fotos.
+    expect(VISION_KINDS).not.toContain('workout_suggest')
   })
 
   it('os pedidos do mês no singular quando é 1 («1 menu», não «1 menus»)', () => {

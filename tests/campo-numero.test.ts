@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanDecimalText, decimalFromText, decimalText, intFromText } from '../src/lib/campo-numero'
+import { cleanDecimalText, decimalFromText } from '../src/lib/campo-numero'
 
 describe('campos de números (T6, T23)', () => {
   it('a carga aceita 12,5 escrito letra a letra', () => {
@@ -19,15 +19,5 @@ describe('campos de números (T6, T23)', () => {
     expect(decimalFromText('', 0, 300)).toBeNull()
     expect(decimalFromText(',', 0, 300)).toBeNull()
     expect(decimalFromText('400', 0, 300)).toBeNull()
-  })
-  it('apagar as séries deixa o campo vazio (8 → apagar → 6 dá 6, não 16)', () => {
-    expect(intFromText('', 1, 10)).toBeNull()
-    expect(intFromText('6', 1, 10)).toBe(6)
-    expect(intFromText('0', 1, 10)).toBeNull()
-    expect(intFromText('60', 0, 600)).toBe(60)
-  })
-  it('mostra com vírgula', () => {
-    expect(decimalText(22.5)).toBe('22,5')
-    expect(decimalText(null)).toBe('')
   })
 })

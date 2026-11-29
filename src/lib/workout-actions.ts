@@ -165,12 +165,12 @@ export async function deleteWorkout(w: Workout, toast: ShowToast): Promise<void>
 }
 
 // «Juntar os dois» (T1): o treino registado à mão (ou por print) e o mesmo
-// vindo do relógio passam a ser um só — fica o do relógio, com as séries do
-// ginásio, o teu treino e a nota do outro; as kcal e o dia refazem-se. A ordem
+// vindo do relógio passam a ser um só — fica o do relógio, com o teu treino
+// e a nota do outro; as kcal e o dia refazem-se. A ordem
 // dos dois não importa (o servidor escolhe o do relógio).
 export async function joinWorkouts(a: Pick<Workout, 'id'>, b: Pick<Workout, 'id'>, toast: ShowToast): Promise<Workout | null> {
   try {
-    const result = await postApi<{ workout: Workout; removed: Workout | null; moved_sets?: number }>('/api/workout/join', {
+    const result = await postApi<{ workout: Workout; removed: Workout | null }>('/api/workout/join', {
       workout_id: a.id,
       other_id: b.id,
     })
@@ -181,7 +181,7 @@ export async function joinWorkouts(a: Pick<Workout, 'id'>, b: Pick<Workout, 'id'
       {
         label: 'Anular',
         run: async () => {
-          // Volta tudo a como estava: os dois treinos, as séries e as contas.
+          // Volta tudo a como estava: os dois treinos e as contas.
           try {
             await postApi('/api/workout/join-undo', { workout_id: w.id, other_id: removed?.id ?? (w.id === a.id ? b.id : a.id) })
             emitDataChanged()

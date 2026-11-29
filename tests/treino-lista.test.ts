@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WORKOUT_LIST_COLUMNS, fromListRow } from '../src/lib/treino-lista'
-import { askWhichWorkout } from '../api/_lib/rules/plano-treino'
+import { askWhichWorkout } from '../api/_lib/rules/splits'
 import { possibleDuplicates } from '../api/_lib/rules/sessoes'
 
 // P5: o Treino e o «Qual foi?» leem só as colunas que usam, sem os JSON em

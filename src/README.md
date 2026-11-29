@@ -6,9 +6,7 @@ Como está organizada (o plano do redesenho de que saiu está em docs/redesenho-
 /screens
   Hoje.tsx            quanto ainda podes comer, proteína, dieta, próximo passo, linha do dia, faixa da semana
   Balanco.tsx         a semana numa frase com o selo, o gráfico dia a dia (tocar num dia), «Para esta semana», Semana a semana; Mês com o calendário dos dias no alvo
-  Treino.tsx          registar treino, sugestão seguinte, plano de treino, histórico, progressão
-  Ginasio.tsx         sessão de ginásio: séries com as cargas da última vez
-  PlanoTreino.tsx     o plano de treino da pessoa, dia a dia
+  Treino.tsx          registar treino, o split de hoje, sugestão seguinte, histórico, progressão
   Corpo.tsx           resumo (desde o início, projeção), peso, medidas, evolução, treino, recuperação; um período 1M · 3M · Tudo e a barra das secções
   Favoritos.tsx       refeições favoritas (1 toque) e biblioteca de alimentos
   Definicoes.tsx      pessoas, perfil, bicicleta, ligações, notificações, balança, aparência, exportar

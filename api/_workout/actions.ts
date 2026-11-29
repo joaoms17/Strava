@@ -91,36 +91,6 @@ const ShotSchema = z.object({
   image_hashes: z.array(z.string().regex(/^[a-f0-9]{64}$/)).max(4).default([]),
 })
 
-export const StrengthSchema = z.object({
-  client_id: z.string().uuid(),
-  workout_id: z.string().uuid().nullable().optional(), // editar uma sessão antiga
-  started_at: z.string().nullable().optional(),
-  started_at_estimated: z.boolean().optional(),
-  minutes: int(1, 600),
-  sets: z
-    .array(
-      z.object({
-        exercise: z.string().trim().min(1).max(80),
-        set_index: int(1, 20),
-        // Nos exercícios de tempo («Prancha (segundos)») são os segundos.
-        reps: int(0, 600).nullable(),
-        load_kg: z.number().min(0).max(300).nullable(),
-        rpe: z.number().min(1).max(10).nullable(),
-      }),
-    )
-    .max(120),
-  favorite_id: z.string().uuid().nullable().optional(),
-  note: z.string().max(500).nullable().optional(),
-  name: z.string().trim().max(80).nullable().optional(),
-  // As calorias do relógio ditas («Dizer ou escrever»): contam por inteiro.
-  kcal_device: int(0, 5000).nullable().optional(),
-  // Com workout_id: «Sim, é esse» ao ginásio do dia (o do relógio, T3). As
-  // séries juntam-se a essa sessão sem mexer na duração nem na hora dela.
-  merge: z.boolean().optional(),
-  // «Não, é outro»: havia um ginásio parecido nesse dia e não é o mesmo.
-  not_duplicate: z.boolean().optional(),
-})
-
 const ShotAddSchema = z.object({
   import_id: z.string().uuid(),
   source_paths: z.array(z.string().min(3)).min(1).max(4),
@@ -155,14 +125,9 @@ function post(
 }
 
 // O primeiro campo que falhou, numa frase que se perceba (antes era sempre
-// «Pedido inválido.» e uma sessão de ginásio inteira não gravava sem se saber
-// porquê).
+// «Pedido inválido.» e um treino não gravava sem se saber porquê).
 const FIELD_ERROR: Record<string, string> = {
   minutes: 'A duração tem de ser entre 1 e 600 min.',
-  reps: 'As repetições (ou os segundos) têm de ser até 600 por série.',
-  load_kg: 'A carga tem de ser até 300 kg.',
-  set_index: 'São no máximo 20 séries por exercício.',
-  sets: 'São no máximo 120 séries por sessão.',
   watts: 'A potência tem de ser entre 20 e 700 W.',
   avg_hr: 'Os batimentos médios têm de ser entre 35 e 220.',
   max_hr: 'Os batimentos máximos têm de ser entre 35 e 230.',
@@ -390,8 +355,8 @@ export const save = post(async ({ db, userId, body, res }) => {
     }
     // Novas contas quando chegam watts, ou calorias numa bicicleta sem watts
     // (ou com os supostos), noutro desporto (as do «Já fiz» numa caminhada do
-    // relógio) ou no ginásio (o print junto ao ginásio dito ou com séries:
-    // contam as do relógio).
+    // relógio) ou no ginásio (o print junto ao ginásio dito: contam as do
+    // relógio).
     const again = kcalAfterMerge(
       {
         type: target.type as WorkoutType,
@@ -465,191 +430,6 @@ export const save = post(async ({ db, userId, body, res }) => {
   }
   if (importRow) {
     await db.from('workout_imports').update({ status: 'guardado', workout_id: workout.id }).eq('id', importRow.id)
-  }
-  res.status(200).json({ workout })
-})
-
-// Sessão de ginásio livre (Fase 5): cria (ou, com workout_id, edita) o
-// treino e grava as séries em exercise_log. As kcal são as calorias do
-// relógio, quando as há, ou os minutos ao ritmo da pessoa (ou pelo peso).
-export const strength = post(async ({ db, userId, body, res }) => {
-  const input = parse(StrengthSchema, body)
-  const cutoff = await cutoffHour(db)
-  const kcalFor = async (date: string, deviceCalories: number | null) =>
-    exerciseKcal({
-      type: 'strength',
-      minutes: input.minutes,
-      watts: null,
-      wattsSource: null,
-      deviceCalories,
-      ...(await strengthNeeds(db, userId, cutoff, date, deviceCalories)),
-    })
-  const rows = (workoutId: string) =>
-    input.sets.map((s) => ({
-      user_id: userId,
-      workout_id: workoutId,
-      exercise: s.exercise,
-      set_index: s.set_index,
-      reps: s.reps,
-      load_kg: s.load_kg,
-      rpe: s.rpe,
-    }))
-
-  // O teu treino («Pernas A»): dá o nome à sessão.
-  const favorite = input.favorite_id
-    ? ((await db.from('favorites').select('id,name,use_count').eq('id', input.favorite_id).maybeSingle()).data as {
-        id: string
-        name: string
-        use_count: number | null
-      } | null)
-    : null
-
-  // «Sim, é esse» (T3): as séries ditas vão para o ginásio do dia que já lá
-  // estava (o do relógio). Fica a duração e a hora dele; as calorias ditas só
-  // entram se ele não as tem; as séries que já tiver ficam e as novas
-  // continuam a numeração.
-  if (input.workout_id && input.merge) {
-    const target = await ownWorkout(db, input.workout_id)
-    if (target.deleted_at) throw new HttpError(409, 'Esse treino foi apagado.')
-    if (target.type !== 'strength') throw new HttpError(422, 'Esse treino não é um ginásio.')
-    const patch: Record<string, unknown> = {}
-    const filled: string[] = []
-    if (target.minutes == null) {
-      patch.minutes = input.minutes
-      filled.push('minutes')
-    }
-    if (input.kcal_device != null && input.kcal_device > 0 && storedDeviceKcal(target) == null) {
-      patch.kcal_device = input.kcal_device
-      filled.push('kcal_device')
-    }
-    if (favorite && !target.favorite_id) {
-      Object.assign(patch, { favorite_id: favorite.id, name: favorite.name })
-      filled.push('favorite_id')
-    } else if (input.name && !target.favorite_id && target.source !== 'manual') {
-      patch.name = input.name
-    }
-    const note = input.note?.trim()
-    if (note && !target.note) {
-      patch.note = note
-      filled.push('note')
-    }
-    const again = kcalAfterMerge(
-      {
-        type: 'strength',
-        minutes: (target.minutes as number | null) ?? input.minutes,
-        watts: null,
-        watts_source: null,
-        kcal_device: storedDeviceKcal(target),
-      },
-      patch,
-      input.minutes,
-    )
-    if (again) Object.assign(patch, again)
-    const { data: existingSets } = await db.from('exercise_log').select('exercise,set_index').eq('workout_id', target.id)
-    const offset = new Map<string, number>()
-    for (const row of (existingSets ?? []) as { exercise: string; set_index: number }[]) {
-      offset.set(row.exercise, Math.max(offset.get(row.exercise) ?? 0, row.set_index))
-    }
-    if (input.sets.length) filled.push('series')
-    patch.merged_from = [
-      ...(((target.merged_from as unknown[]) ?? []) as unknown[]),
-      { said: true, at: new Date().toISOString(), filled },
-    ]
-    const { data, error } = await db.from('workouts').update(patch).eq('id', target.id).select().single()
-    if (error) throw new HttpError(500, error.message)
-    if (input.sets.length) {
-      const { error: logError } = await db
-        .from('exercise_log')
-        .insert(rows(target.id).map((r) => ({ ...r, set_index: r.set_index + (offset.get(r.exercise) ?? 0) })))
-      if (logError) throw new HttpError(500, logError.message)
-    }
-    if (favorite) {
-      await db
-        .from('favorites')
-        .update({ use_count: (favorite.use_count ?? 0) + 1, last_used_at: new Date().toISOString() })
-        .eq('id', favorite.id)
-    }
-    res.status(200).json({ workout: data, merged: true, filled })
-    return
-  }
-
-  if (input.workout_id) {
-    const target = await ownWorkout(db, input.workout_id)
-    const patch: Record<string, unknown> = { minutes: input.minutes }
-    if (input.kcal_device != null) patch.kcal_device = input.kcal_device
-    // Só a duração ou as calorias do relógio mudam as contas: corrigir as
-    // séries de uma sessão antiga não reescreve as kcal dela (decisão 64).
-    if (input.minutes !== target.minutes || (input.kcal_device != null && input.kcal_device !== target.kcal_device)) {
-      const kcal = await kcalFor(target.date as string, input.kcal_device ?? storedDeviceKcal(target))
-      Object.assign(patch, { kcal_est: kcal.kcal, kcal_rule: kcal.rule, kcal_estimated: kcal.estimated })
-    }
-    if (favorite) Object.assign(patch, { favorite_id: favorite.id, name: favorite.name })
-    if (input.note !== undefined) patch.note = input.note?.trim() || null
-    const { data, error } = await db.from('workouts').update(patch).eq('id', target.id).select().single()
-    if (error) throw new HttpError(500, error.message)
-    await db.from('exercise_log').delete().eq('workout_id', target.id)
-    if (input.sets.length) {
-      const { error: logError } = await db.from('exercise_log').insert(rows(target.id))
-      if (logError) throw new HttpError(500, logError.message)
-    }
-    res.status(200).json({ workout: data })
-    return
-  }
-
-  const { data: again } = await db.from('workouts').select('*').eq('client_id', input.client_id).maybeSingle()
-  if (again) {
-    res.status(200).json({ workout: again })
-    return
-  }
-  const now = new Date()
-  const startedAt = instantOrNow(input.started_at, new Date(estimatedStart(now, input.minutes)))
-  const guessed = !input.started_at || input.started_at_estimated === true
-  const date = nutritionalDay(startedAt, cutoff)
-  const kcal = await kcalFor(date, input.kcal_device ?? null)
-  if (favorite) {
-    await db
-      .from('favorites')
-      .update({ use_count: (favorite.use_count ?? 0) + 1, last_used_at: now.toISOString() })
-      .eq('id', favorite.id)
-  }
-  const { data: workout, error } = await db
-    .from('workouts')
-    .insert({
-      user_id: userId,
-      client_id: input.client_id,
-      date,
-      started_at: startedAt.toISOString(),
-      source: 'manual',
-      type: 'strength',
-      minutes: input.minutes,
-      kcal_device: input.kcal_device ?? null,
-      kcal_est: kcal.kcal,
-      kcal_rule: kcal.rule,
-      kcal_estimated: kcal.estimated,
-      favorite_id: favorite?.id ?? null,
-      ...(favorite ? { name: favorite.name } : input.name ? { name: input.name } : {}),
-      note: input.note?.trim() || null,
-      raw: withGuess(input.not_duplicate ? { outro_treino: true } : null, guessed),
-    })
-    .select()
-    .single()
-  if (error) {
-    if (error.code === '23505') {
-      const { data: dup } = await db.from('workouts').select('*').eq('client_id', input.client_id).maybeSingle()
-      if (dup) {
-        res.status(200).json({ workout: dup })
-        return
-      }
-    }
-    throw new HttpError(500, error.message)
-  }
-  if (input.sets.length) {
-    const { error: logError } = await db.from('exercise_log').insert(rows(workout.id as string))
-    if (logError) {
-      // Sem séries a sessão não serve: desfaz o treino.
-      await db.from('workouts').delete().eq('id', workout.id)
-      throw new HttpError(500, logError.message)
-    }
   }
   res.status(200).json({ workout })
 })
@@ -753,8 +533,8 @@ export const update = post(async ({ db, userId, body, res }) => {
 })
 
 // «Juntar os dois» (T1): um treino registado à mão (ou por print) e o mesmo
-// vindo do relógio. Fica o do relógio, com as séries do ginásio, o teu
-// treino, a nota e os watts confirmados do outro; o outro fica apagado (com
+// vindo do relógio. Fica o do relógio, com o teu treino, a nota e os watts
+// confirmados do outro; o outro fica apagado (com
 // raw.juntado_a) e as kcal e o dia refazem-se com os valores juntos (o
 // gatilho marca os dois dias para recalcular).
 export const join = post(async ({ db, userId, body, res }) => {
@@ -768,25 +548,6 @@ export const join = post(async ({ db, userId, body, res }) => {
   const { keep, drop } = choice
   const previous = { ...keep }
   const { patch, filled } = joinPatch(keep as never, drop)
-
-  // As séries do ginásio passam para o que fica (se esse ainda não as tem).
-  let movedSets: string[] = []
-  if (keep.type === 'strength') {
-    const { count } = await db
-      .from('exercise_log')
-      .select('id', { count: 'exact', head: true })
-      .eq('workout_id', keep.id)
-    if (!count) {
-      const { data: moved, error: moveError } = await db
-        .from('exercise_log')
-        .update({ workout_id: keep.id })
-        .eq('workout_id', drop.id)
-        .select('id')
-      if (moveError) throw new HttpError(500, moveError.message)
-      movedSets = (moved ?? []).map((r) => r.id as string)
-      if (movedSets.length) filled.push('series')
-    }
-  }
 
   // O dia e as kcal com os valores juntos.
   const cutoff = await cutoffHour(db)
@@ -813,12 +574,12 @@ export const join = post(async ({ db, userId, body, res }) => {
     gymPace: gym.gymPace,
   })
   Object.assign(patch, { kcal_est: kcal.kcal, kcal_rule: kcal.rule, kcal_estimated: kcal.estimated })
-  // O que estava antes em cada campo mudado e as séries que vieram: o Anular
-  // (`join-undo`) volta exatamente a isto.
+  // O que estava antes em cada campo mudado: o Anular (`join-undo`) volta
+  // exatamente a isto.
   const before = Object.fromEntries(Object.keys(patch).map((k) => [k, keep[k] ?? null]))
   patch.merged_from = [
     ...(((keep.merged_from as unknown[]) ?? []) as unknown[]),
-    { workout_id: drop.id, at: new Date().toISOString(), filled, before, sets: movedSets },
+    { workout_id: drop.id, at: new Date().toISOString(), filled, before },
   ]
   const { data: workout, error } = await db.from('workouts').update(patch).eq('id', keep.id).select().single()
   if (error) throw new HttpError(500, error.message)
@@ -831,11 +592,11 @@ export const join = post(async ({ db, userId, body, res }) => {
     .select()
     .maybeSingle()
   if (dropError) throw new HttpError(500, dropError.message)
-  res.status(200).json({ workout, removed, previous, filled, moved_sets: movedSets.length })
+  res.status(200).json({ workout, removed, previous, filled })
 })
 
-// Anular «Juntar os dois»: o que ficou volta aos valores de antes, as séries
-// voltam ao treino de onde vieram e o outro é reposto.
+// Anular «Juntar os dois»: o que ficou volta aos valores de antes e o outro
+// é reposto.
 export const joinUndo = post(async ({ db, body, res }) => {
   const input = parse(JoinSchema, body)
   const keep = await ownWorkout(db, input.workout_id)
@@ -843,11 +604,6 @@ export const joinUndo = post(async ({ db, body, res }) => {
   const history = ((keep.merged_from as unknown[]) ?? []) as Record<string, unknown>[]
   const entry = [...history].reverse().find((e) => e && e.workout_id === drop.id && e.before)
   if (!entry) throw new HttpError(409, 'Estes dois treinos não foram juntados aqui.')
-  const sets = Array.isArray(entry.sets) ? (entry.sets as string[]) : []
-  if (sets.length) {
-    const { error: setsError } = await db.from('exercise_log').update({ workout_id: drop.id }).in('id', sets)
-    if (setsError) throw new HttpError(500, setsError.message)
-  }
   const patch = { ...(entry.before as Record<string, unknown>), merged_from: history.filter((e) => e !== entry) }
   const { data: workout, error } = await db.from('workouts').update(patch).eq('id', keep.id).select().single()
   if (error) throw new HttpError(500, error.message)

@@ -5,7 +5,7 @@ App pessoal para registar o dia: comida, treino, peso e sono. Para uma casa: cad
 - **Hoje** — quanto ainda podes comer, o que já comeste e treinaste, o próximo passo.
 - **＋** — registar comida por foto, texto, galeria, código de barras, favorita, repetir ou menu de restaurante; a IA analisa em segundo plano.
 - **Balanço** — comer contra gasto, semana a semana e mês a mês.
-- **Treino** — o que o relógio manda sozinho (intervals.icu), prints, treino dito ou escrito, ginásio com séries e o plano de treino.
+- **Treino** — o que o relógio manda sozinho (intervals.icu), prints, treino dito ou escrito e os splits do ginásio (o de hoje e um treino sugerido para ler).
 - **Corpo** — peso, medidas com fita, gordura estimada, projeção, evolução e recuperação.
 
 Como chegou aqui: [docs/historia.md](docs/historia.md). Porque é que cada coisa é como é: [docs/decisions.md](docs/decisions.md). O que a auditoria de novembro de 2026 encontrou: [docs/auditoria-2026-11.md](docs/auditoria-2026-11.md).
@@ -21,7 +21,7 @@ React + Vite + TypeScript, Tailwind, Recharts, vite-plugin-pwa (service worker c
   /_lib                   Clientes partilhados (supabase admin, IA, notificações, intervals.icu)
     /rules                Regras de negócio, funções puras — testadas em /tests e usadas também pelo cliente
   meal.ts + /_meal        refeições: captura, análise, correções, favoritos, código de barras, partilha, sobras
-  workout.ts + /_workout  treinos: guardar, séries, prints do relógio, treino dito, intervals.icu
+  workout.ts + /_workout  treinos: guardar, prints do relógio, treino dito, sugestão do split, intervals.icu
   day.ts + /_day          estado do deploy, recálculo, evolução, pessoas, «Pergunta à app», notificações
   /health                 daily.ts (Atalho do iPhone)
   /cron                   daily.ts (fecho do dia, resumo da semana, limpeza), lembretes.ts (notificações)
@@ -29,7 +29,7 @@ React + Vite + TypeScript, Tailwind, Recharts, vite-plugin-pwa (service worker c
 /docs                     história, decisões, auditoria, plano do redesenho
 /prompts                  prompts versionados: <funcao>.v<N>.md (só as versões em uso)
 /src                      App React (PWA) — ver src/README.md
-  /screens                Hoje, Balanço, Treino, Ginásio, Plano de treino, Corpo, Favoritas, Definições (+ Avançado, Arquivo)
+  /screens                Hoje, Balanço, Treino, Corpo, Favoritas, Definições (+ Avançado, Arquivo)
   /components             folhas (sheets), gráficos (charts, corpo, balanco), ui
   /lib                    cliente supabase, perfil, fila offline, dados lidos uma vez por ecrã — sem regras de negócio
 /supabase

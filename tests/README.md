@@ -12,7 +12,7 @@ Cada regra tem testes; as implementações vivem em `/api/_lib/rules` como funç
 | 7. Semana de manutenção a cada 6 semanas | `manutencao.test.ts` |
 | 8. Proteína por dia e por refeição principal | `proteina.test.ts` |
 | 10. Progressão de bike (tempo, cadência, caps de FC, validação de 30 min) | `progressao-bike.test.ts` |
-| 11. Dupla progressão de força no ginásio livre (+2 kg, +1 kg abaixo de 10 kg) | `progressao-forca.test.ts` |
+| 11. Os splits do ginásio: o de hoje (o feito há mais tempo), o «Qual foi?» e a sugestão do treino | `splits.test.ts` |
 | 12. Estimativas (`is_estimate` em foto e "jantar fora") | `estimativas.test.ts` |
 
 As regras antigas sem chamador (o aviso do chão semanal, o semáforo da dor, a progressão com deload do plano de 4 semanas, a projeção linear de 21 dias, a % de estimados) saíram com os seus testes (L10, auditoria de novembro). A dor no joelho já não entra nos esquemas, mas um cliente antigo que a mande não falha (`dor-esquemas.test.ts`, L7).

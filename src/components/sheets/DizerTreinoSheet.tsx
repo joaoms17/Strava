@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'wouter'
 import { supabase } from '../../lib/supabase'
 import { postApi } from '../../lib/api'
 import { useSheet } from '../../lib/sheet'
 import { useToast } from '../../lib/toast'
 import { BusyButton, runBusy } from '../../lib/busy'
-import { useClientId } from '../../lib/client-id'
 import { useReadyProfile } from '../../lib/profile'
 import { nutritionalDay } from '../../lib/day'
 import { emitDataChanged } from '../../lib/events'
-import { kcalOfWorkout, sameDaySession, saveWorkout } from '../../lib/workout-actions'
+import { sameDaySession, saveWorkout } from '../../lib/workout-actions'
 import { MAX_AUDIO_SECONDS, canRecord, startRecording, toWavBase64, type Recording } from '../../lib/audio'
 import { lisbonInstant } from '../../../api/_lib/rules/momentos'
 import { SPORT_LABEL, workoutKcal } from '../../../api/_lib/rules/targets'
-import { favoriteExercises, saidSummary, strengthSets, type SaidWorkout } from '../../../api/_lib/rules/treino-dito'
+import { saidSummary, type SaidWorkout } from '../../../api/_lib/rules/treino-dito'
 import type { Favorite, FavoriteWorkout, Workout } from '../../lib/types'
 import BottomSheet from '../ui/BottomSheet'
 import Icon from '../ui/Icon'
@@ -25,13 +23,12 @@ type Phase = 'input' | 'recording' | 'reading' | 'review'
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 // Treino › «Dizer ou escrever»: o que fizeste, por texto ou num áudio; a IA
-// passa para o registo (tipo, minutos, exercícios e séries), confirmas e
+// passa para o registo (tipo, minutos, o nome e a nota), confirmas e
 // gravas, e podes guardá-lo nos teus treinos. Por baixo, os teus treinos.
 export default function DizerTreinoSheet() {
   const sheet = useSheet()
   const toast = useToast()
   const profile = useReadyProfile()
-  const [, navigate] = useLocation()
   const today = nutritionalDay(new Date(), profile.nutrition_day_cutoff_hour)
   const [phase, setPhase] = useState<Phase>('input')
   const [text, setText] = useState('')
@@ -42,9 +39,6 @@ export default function DizerTreinoSheet() {
   const [minutes, setMinutes] = useState('')
   const [day, setDay] = useState(sheet.params.get('data') ?? today)
   const [keep, setKeep] = useState(false)
-  // Tocar outra vez depois de uma falha de rede não grava a dobrar; um
-  // treino corrigido é outro registo.
-  const clientIdFor = useClientId()
   const [favorites, setFavorites] = useState<Favorite[]>([])
   // Um treino parecido já registado nesse dia (o do relógio): é o mesmo?
   const [match, setMatch] = useState<Workout | null>(null)
@@ -123,8 +117,8 @@ export default function DizerTreinoSheet() {
   useEffect(() => setMatch(null), [day, minutes, said])
 
   // Sem decisão, vê primeiro se já há um treino parecido nesse dia. No
-  // ginásio, «Sim, é esse» grava as séries na sessão que lá está (a do
-  // relógio) em vez de criar outra (T3).
+  // ginásio, «Sim, é esse» junta o dito à sessão que lá está (a do relógio)
+  // em vez de criar outra (T3).
   async function save(decision?: 'merge' | 'new') {
     if (!said || !canSave) return
     const startedAt = day !== today ? lisbonInstant(day, '18:00').toISOString() : null
@@ -143,62 +137,31 @@ export default function DizerTreinoSheet() {
         return
       }
     }
-    let saved: Workout | null = null
-    if (said.type === 'strength') {
-      try {
-        const body = {
-          started_at: startedAt,
-          started_at_estimated: startedAt != null,
-          minutes: mins,
-          sets: strengthSets(said.exercises),
-          name,
-          note: said.note,
-          // As calorias do relógio ditas contam por inteiro.
-          kcal_device: said.kcal_device,
-          ...(decision === 'merge' && match ? { workout_id: match.id, merge: true } : {}),
-          ...(decision === 'new' ? { not_duplicate: true } : {}),
-        }
-        const { workout, merged } = await postApi<{ workout: Workout; merged?: boolean }>('/api/workout/strength', {
-          client_id: clientIdFor(body),
-          ...body,
-        })
-        saved = workout
-        emitDataChanged()
-        toast(
-          merged
-            ? `Juntei as séries ao ginásio que lá estava: não conta duas vezes${kcalOfWorkout(workout)}`
-            : `${name ?? 'Ginásio'} registado${kcalOfWorkout(workout)}`,
-        )
-      } catch (err) {
-        toast(err instanceof Error ? err.message : 'Não consegui gravar.')
-      }
-    } else {
-      saved = await saveWorkout(
-        {
-          type: said.type,
-          sport: said.type === 'other' ? said.sport : null,
-          minutes: mins,
-          started_at: startedAt,
-          started_at_estimated: startedAt != null,
-          watts: said.watts,
-          watts_source: said.watts != null ? 'manual' : null,
-          avg_hr: said.avg_hr,
-          kcal_device: said.kcal_device,
-          note: said.note,
-          name,
-          merge_into: decision === 'merge' ? match?.id : null,
-          not_duplicate: decision === 'new',
-        },
-        toast,
-      )
-    }
+    const saved = await saveWorkout(
+      {
+        type: said.type,
+        sport: said.type === 'other' ? said.sport : null,
+        minutes: mins,
+        started_at: startedAt,
+        started_at_estimated: startedAt != null,
+        watts: said.watts,
+        watts_source: said.watts != null ? 'manual' : null,
+        avg_hr: said.avg_hr,
+        // As calorias do relógio ditas contam por inteiro.
+        kcal_device: said.kcal_device,
+        note: said.note,
+        name,
+        merge_into: decision === 'merge' ? match?.id : null,
+        not_duplicate: decision === 'new',
+      },
+      toast,
+    )
     if (saved && keep && name) {
       const workout: FavoriteWorkout = {
         type: said.type,
         minutes: mins,
         watts: said.watts,
         sport: said.type === 'other' ? said.sport : null,
-        ...(said.type === 'strength' ? { exercises: favoriteExercises(said.exercises) } : {}),
       }
       const { data: auth } = await supabase.auth.getUser()
       const { error: favError } = await supabase.from('favorites').insert({
@@ -219,10 +182,10 @@ export default function DizerTreinoSheet() {
 
   const dateParam = sheet.params.get('data')
   const openFavorite = (f: Favorite) =>
-    f.workout?.type === 'strength'
-      ? // Substitui a entrada da folha (fechar e navegar desfazia a navegação, T5).
-        navigate(`/treino/ginasio?fav=${f.id}${dateParam && dateParam !== today ? `&data=${dateParam}` : ''}`, { replace: true })
-      : sheet.open('registar-treino', { fav: f.id, ...(sheet.params.get('data') ? { data: sheet.params.get('data')! } : {}) })
+    sheet.open(f.workout?.type === 'strength' ? 'treino-split' : 'registar-treino', {
+      fav: f.id,
+      ...(dateParam ? { data: dateParam } : {}),
+    })
 
   const primary =
     'min-h-14 w-full rounded-2xl bg-cta font-display text-[1.1875rem] font-bold tracking-[0.06em] text-on-cta uppercase disabled:opacity-40'
@@ -265,7 +228,7 @@ export default function DizerTreinoSheet() {
               onChange={(e) => setText(e.target.value)}
               rows={4}
               disabled={phase !== 'input'}
-              placeholder={'Ex.: «Ginásio 50 min: supino 3×10 a 60 kg, remada 3×12 a 45 kg»\nou «45 min de bicicleta a 140 W, FC média 128»'}
+              placeholder={'Ex.: «Ginásio 50 min, peito e tríceps»\nou «45 min de bicicleta a 140 W, FC média 128»'}
               className="w-full rounded-2xl border border-line bg-bg p-3 text-[1.0625rem] placeholder:text-dim focus:border-eat focus:outline-none"
               aria-label="O que fizeste no treino"
             />
@@ -323,22 +286,6 @@ export default function DizerTreinoSheet() {
                   className="w-full bg-transparent text-[1.125rem] font-semibold placeholder:text-dim focus:outline-none"
                 />
                 <p className="text-[0.875rem] text-dim">{saidSummary(said, (s) => SPORT_LABEL[s])}</p>
-                {said.exercises.length > 0 && (
-                  <ul className="space-y-1 text-[0.9375rem]">
-                    {said.exercises.map((e, i) => (
-                      <li key={`${e.name}-${i}`} className="flex justify-between gap-3">
-                        <span className="min-w-0 truncate">{e.name}</span>
-                        <span className="shrink-0 text-dim tabular-nums">
-                          {e.sets.length
-                            ? e.sets
-                                .map((s) => `${s.reps ?? '?'}${s.load_kg != null ? `×${String(s.load_kg).replace('.', ',')}` : ''}`)
-                                .join(' · ')
-                            : '—'}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
                 {said.note && <p className="text-[0.875rem] text-dim">{said.note}</p>}
               </div>
               {said.transcript && <p className="text-[0.875rem] text-dim italic">Ouvi: «{said.transcript}»</p>}
