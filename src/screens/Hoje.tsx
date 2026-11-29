@@ -61,6 +61,8 @@ import MesPronto from '../components/MesPronto'
 import { hojeActionCard } from '../lib/cartao-hoje'
 import { monthBanner } from '../../api/_lib/rules/mes'
 import { dayBundleArgs, dayBundleMissing, parseDayBundle } from '../lib/dia-pacote'
+import PrevisaoPeso from '../components/PrevisaoPeso'
+import { TREND_DAYS, predictWeight, type PredictionMeal, type WeightPrediction } from '../../api/_lib/rules/previsao-peso'
 
 interface DayData {
   date: string // o dia destes dados (ao mudar de dia, os antigos não aparecem por baixo do novo)
@@ -91,6 +93,8 @@ interface DayData {
   expenditure: ExpenditureContext | null
   hasAnyWeight: boolean
   hasAnyMeal: boolean
+  // A previsão do peso de hoje (só no dia de hoje e com dados que cheguem).
+  weightPrediction: WeightPrediction | null
   offline: boolean // não se sabe o dia (sem rede ou um pedido essencial falhou): «—»
   loadError: 'rede' | 'erro' | null
 }
@@ -163,6 +167,29 @@ async function loadDayCore(date: string): Promise<Record<'meals' | 'deleted' | '
     supabase.from('days').select('*').gte('date', args.p_days_from).lte('date', date),
   ])
   return { meals, deleted, workouts, weights, yMeals, tdee, health, days }
+}
+
+// A previsão do peso (só hoje): as pesagens dos 7 dias até ontem, as
+// refeições contadas de ontem e dos 7 dias antes, e os treinos de força de
+// ontem (o nome do favorito fica no treino ao ligá-lo). Um pedido que falhe:
+// sem previsão.
+async function loadPredictionRows(date: string) {
+  const yesterday = shiftDate(date, -1)
+  const [weights, meals, workouts] = await Promise.all([
+    supabase.from('weights').select('date,kg').gte('date', shiftDate(yesterday, -(TREND_DAYS - 1))).lt('date', date),
+    supabase
+      .from('meals_counted')
+      .select('date,kcal,carbs,status,tags,items,order_people')
+      .gte('date', shiftDate(yesterday, -TREND_DAYS))
+      .lt('date', date),
+    supabase.from('workouts_active').select('name,type').eq('date', yesterday).eq('type', 'strength'),
+  ])
+  if (weights.error || meals.error || workouts.error) return null
+  return {
+    weights: (weights.data ?? []).map((w) => ({ date: w.date as string, kg: Number(w.kg) })),
+    meals: (meals.data ?? []) as PredictionMeal[],
+    workouts: (workouts.data ?? []) as { name: string | null; type: string }[],
+  }
 }
 
 function dayCacheKey(date: string): string {
@@ -271,6 +298,7 @@ export default function Hoje() {
       { data: lastMeasure },
       expenditure,
       diet,
+      predictionRows,
     ] = await Promise.all([
       // Refeições, treinos, pesagem, véspera, dias e relógio (P1: num só pedido).
       loadDayCore(date),
@@ -293,6 +321,8 @@ export default function Hoje() {
       loadExpenditure(profile, mondayOf(date)).catch(() => null),
       // A dieta que segue (migração 10; sem ela fica null).
       loadActiveDiet(),
+      // A previsão do peso: só no dia de hoje e fora do modo calmo (que não mostra o peso).
+      calendarToday === date && !profile.calm_mode ? loadPredictionRows(date).catch(() => null) : Promise.resolve(null),
     ])
     // H2: sem as refeições, os treinos ou os dias não se sabe o dia. Ficam os
     // dados de antes (com «Não consegui atualizar · Tentar»); sem nada antes,
@@ -330,6 +360,7 @@ export default function Hoje() {
     const yDay = allDays.find((d) => d.date === yesterday)
     const healthRows = (health ?? []) as (Partial<NightSleep> & { date: string; steps?: number | null })[]
     const dayWeights = ((weights ?? []) as WeightRow[]).map((w) => ({ ...w, kg: Number(w.kg) }))
+    const latestTdee = tdeeRows?.[0]?.tdee_est != null ? Number(tdeeRows[0].tdee_est) : null
     const next: DayData = {
       date,
       meals: mealRows,
@@ -347,7 +378,7 @@ export default function Hoje() {
         dayRow?.kcal_out_est != null && Number.isFinite(Number(dayRow.kcal_out_est)) ? Number(dayRow.kcal_out_est) : null,
       flags: Array.isArray(dayRow?.flags) ? (dayRow.flags as string[]) : [],
       week: allDays.filter((d) => d.date >= mondayOf(date)),
-      latestTdee: tdeeRows?.[0]?.tdee_est != null ? Number(tdeeRows[0].tdee_est) : null,
+      latestTdee,
       favorites: favoriteRows,
       diet,
       photos,
@@ -363,6 +394,15 @@ export default function Hoje() {
       expenditure,
       hasAnyWeight: (weightCount ?? 0) > 0,
       hasAnyMeal: (mealCount ?? 0) > 0,
+      weightPrediction: predictionRows
+        ? predictWeight({
+            today: date,
+            weights: predictionRows.weights,
+            meals: predictionRows.meals,
+            tdee: latestTdee ?? (profile.expected_tdee || null),
+            yesterdayWorkouts: predictionRows.workouts,
+          })
+        : null,
       offline: essential != null,
       loadError:
         essential == null
@@ -1262,6 +1302,14 @@ export default function Hoje() {
           measureDaysSince={daysSinceMeasure(data.lastMeasureDate, today)}
           onMeasure={() => sheet.open('medidas')}
         />
+      )}
+
+      {/* A previsão do peso de hoje: antes da pesagem, o cartão; depois, o previsto e a diferença. */}
+      {isToday && data.weightPrediction && (
+        <PrevisaoPeso prediction={data.weightPrediction} actualKg={
+            [...data.weights].sort((x, y) => (x.measured_at ?? x.created_at ?? '').localeCompare(y.measured_at ?? y.created_at ?? ''))[0]?.kg ??
+            null
+          } />
       )}
 
 
