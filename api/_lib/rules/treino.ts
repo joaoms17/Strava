@@ -346,9 +346,8 @@ export function kcalAfterMerge(
 
 // ---------------------------------------------------------------------
 // «Juntar os dois» (T1): o mesmo treino registado à mão (ou por print) e
-// vindo do relógio. Fica o do relógio, com o que só o outro tem (as séries do
-// ginásio, o teu treino, a nota, os watts confirmados, os batimentos que
-// faltem); o outro é apagado (com marca) e as kcal e o dia refazem-se.
+// vindo do relógio. Fica o do relógio, com o que só o outro tem (o teu
+// treino, a nota, os watts confirmados, os batimentos que faltem); o outro é apagado (com marca) e as kcal e o dia refazem-se.
 // ---------------------------------------------------------------------
 export interface JoinableWorkout {
   id: string

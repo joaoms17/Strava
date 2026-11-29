@@ -73,8 +73,6 @@ const Treino = screen(() => import('./screens/Treino'))
 const Avancado = screen(() => import('./screens/Avancado'))
 const Arquivo = screen(() => import('./screens/Arquivo'))
 const MedidasHistorico = screen(() => import('./screens/MedidasHistorico'))
-const Ginasio = screen(() => import('./screens/Ginasio'))
-const PlanoTreino = screen(() => import('./screens/PlanoTreino'))
 // A «Pergunta à app» (e a validação das ações) só carrega quando se abre.
 const PerguntaSheet = screen(() => import('./components/sheets/PerguntaSheet'))
 // As folhas de uso raro também (P2): o chunk principal fica mais leve. As do
@@ -114,8 +112,6 @@ const PARENT: [RegExp, string][] = [
 
 const TITLES: [RegExp, string][] = [
   [/^\/balanco/, 'Balanço'],
-  [/^\/treino\/ginasio/, 'Ginásio'],
-  [/^\/treino\/plano/, 'Plano de treino'],
   [/^\/treino/, 'Treino'],
   [/^\/corpo\/medidas/, 'Medidas'],
   [/^\/corpo/, 'Corpo'],
@@ -357,8 +353,13 @@ function Shell() {
             <Route path="/hoje/:date" component={Hoje} />
             <Route path="/balanco" component={Balanco} />
             <Route path="/treino" component={Treino} />
-            <Route path="/treino/ginasio" component={Ginasio} />
-            <Route path="/treino/plano" component={PlanoTreino} />
+            {/* O Ginásio e o plano saíram: um endereço antigo volta ao Treino. */}
+            <Route path="/treino/ginasio">
+              <Redirect to="/treino" replace />
+            </Route>
+            <Route path="/treino/plano">
+              <Redirect to="/treino" replace />
+            </Route>
             <Route path="/corpo" component={Corpo} />
             <Route path="/corpo/medidas" component={MedidasHistorico} />
             <Route path="/favoritos" component={Favoritos} />

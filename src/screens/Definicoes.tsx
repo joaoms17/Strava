@@ -75,7 +75,6 @@ const EXPORT_TABLES: [string, string, string][] = [
   ['days', 'dias', 'Dias'],
   ['weights', 'pesagens', 'Pesagens'],
   ['workouts', 'treinos', 'Treinos'],
-  ['exercise_log', 'series', 'Séries'],
   ['foods', 'alimentos', 'Alimentos'],
   ['health_daily', 'saude', 'Saúde'],
 ]

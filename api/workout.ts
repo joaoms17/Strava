@@ -7,7 +7,6 @@ import { dispatch, type Routes } from './_lib/router.js'
 // «Dizer» não entram no arranque de um «Guardar»).
 const routes: Routes = {
   save: () => import('./_workout/actions.js').then((m) => m.save),
-  strength: () => import('./_workout/actions.js').then((m) => m.strength),
   update: () => import('./_workout/actions.js').then((m) => m.update),
   join: () => import('./_workout/actions.js').then((m) => m.join),
   'join-undo': () => import('./_workout/actions.js').then((m) => m.joinUndo),

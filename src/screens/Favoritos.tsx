@@ -251,7 +251,7 @@ export default function Favoritos() {
           </button>
           {workoutFavs.length === 0 && (
             <p className="rounded-2xl border border-line p-5 text-center text-[0.9375rem] text-dim">
-              Define os teus treinos (ginásio com os exercícios, corrida, padel…) para os registares com um toque.
+              Define os teus treinos (os splits do ginásio, corrida, padel…) para os registares com um toque.
             </p>
           )}
           {workoutFavs.map((favorite) => (
@@ -262,9 +262,6 @@ export default function Favoritos() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[1rem] font-semibold">{favorite.name}</span>
                 <span className="block text-[0.875rem] text-dim tabular-nums">
-                  {favorite.workout?.type === 'strength'
-                    ? `${favorite.workout.exercises?.length ?? 0} exercícios · `
-                    : ''}
                   {favorite.workout?.minutes} min
                   {favorite.workout?.watts ? ` · ${favorite.workout.watts} W` : ''}
                   {workoutKcalText(favorite)}
@@ -272,9 +269,7 @@ export default function Favoritos() {
               </span>
               <button
                 onClick={() =>
-                  favorite.workout?.type === 'strength'
-                    ? navigate(`/treino/ginasio?fav=${favorite.id}`)
-                    : sheet.open('registar-treino', { fav: favorite.id })
+                  sheet.open(favorite.workout?.type === 'strength' ? 'treino-split' : 'registar-treino', { fav: favorite.id })
                 }
                 className="min-h-11 rounded-xl bg-cta px-3 font-semibold text-on-cta"
               >

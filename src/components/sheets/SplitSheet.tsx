@@ -134,7 +134,7 @@ export default function SplitSheet() {
     >
       <div className="space-y-4 pb-2">
         <p className="text-[0.9375rem] text-dim">
-          Ginásio · {minutes} min{date && date !== today ? ` · em ${fmtDayShort(date)}` : ''}
+          {minutes} min{date && date !== today ? ` · em ${fmtDayShort(date)}` : ''}
         </p>
         <div className="space-y-2">
           <p className="label">Onde vais treinar?</p>

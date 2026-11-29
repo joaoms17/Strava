@@ -14,8 +14,8 @@ const describe = (w: Workout) =>
     .join(', ')
 
 // «Possível duplicado» (T1): o mesmo treino registado duas vezes (o «Já fiz»
-// e o do relógio, o cronómetro do Ginásio e o relógio). «Juntar os dois» fica
-// com um só (o do relógio, com as séries, o teu treino e a nota do outro), com
+// e o do relógio). «Juntar os dois» fica com um só (o do relógio, com o teu
+// treino e a nota do outro), com
 // Anular; «São dois» deixa de avisar. `a` é o que não veio do relógio.
 export default function Duplicado({
   a,

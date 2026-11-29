@@ -7,7 +7,6 @@ import { useReadyProfile, useProfile } from '../lib/profile'
 import { fmtInt } from '../lib/format'
 import { USD_TO_EUR, kindLabel, nearMonthlyCap } from '../../api/_lib/rules/custos'
 import { DEFERRED_MIGRATIONS } from '../../api/_lib/rules/esquema'
-import type { CatalogExercise } from '../lib/types'
 import AiCheck from '../components/AiCheck'
 import AvisoNoite from '../components/AvisoNoite'
 
@@ -80,8 +79,6 @@ export default function Avancado() {
   const [usageFailed, setUsageFailed] = useState(false)
   const [cap, setCap] = useState(String(profile.ai_monthly_cap_eur ?? 10))
   const [visionCap, setVisionCap] = useState(String(profile.ai_daily_vision_cap ?? 40))
-  const [catalog, setCatalog] = useState<CatalogExercise[]>([])
-  const [dirty, setDirty] = useState<Set<string>>(new Set())
   const [floor, setFloor] = useState(String(profile.kcal_floor_week))
 
   useEffect(() => {
@@ -90,11 +87,7 @@ export default function Avancado() {
       monthStart.setUTCDate(1)
       monthStart.setUTCHours(0, 0, 0, 0)
       const from = monthStart.toISOString()
-      const [total, calls, { data: exercises }] = await Promise.all([
-        monthTotal(from),
-        monthCalls(from),
-        supabase.from('exercise_catalog').select('*').order('name'),
-      ])
+      const [total, calls] = await Promise.all([monthTotal(from), monthCalls(from)])
       const byKind: Record<string, number> = {}
       let summed = 0
       for (const call of calls) {
@@ -104,7 +97,6 @@ export default function Avancado() {
       }
       const usd = total ?? summed
       setCosts({ eur: usd * USD_TO_EUR, usd, byKind })
-      setCatalog((exercises ?? []) as CatalogExercise[])
     }
     void load()
     void getApi<AiUsage>('/api/day/ai-usage')
@@ -113,26 +105,6 @@ export default function Avancado() {
   }, [])
   // Com o Gemini (plano gratuito) não há euros: só o número de pedidos.
   const euros = usage ? usage.monthlyEur : usageFailed
-
-  function change(id: string, patch: Partial<CatalogExercise>) {
-    setCatalog((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)))
-    setDirty((prev) => new Set(prev).add(id))
-  }
-
-  async function saveCatalog() {
-    let failed = false
-    for (const exercise of catalog.filter((e) => dirty.has(e.id))) {
-      const { error } = await supabase
-        .from('exercise_catalog')
-        .update({ rep_min: exercise.rep_min, rep_max: exercise.rep_max })
-        .eq('id', exercise.id)
-      if (error) failed = true
-    }
-    setDirty(new Set())
-    toast(failed ? 'Não consegui guardar tudo.' : 'Exercícios guardados.')
-  }
-
-  const field = 'h-11 w-12 rounded-lg border border-line bg-bg text-center tabular-nums focus:border-eat focus:outline-none'
 
   return (
     <div className="space-y-6 pt-1 pb-4">
@@ -256,41 +228,6 @@ export default function Avancado() {
             Guardar
           </BusyButton>
         </div>
-      </section>
-
-      <section className="space-y-2 rounded-2xl bg-surface p-4">
-        <h2 className="text-[0.9375rem] font-semibold">Repetições por exercício</h2>
-        <p className="text-[0.8125rem] text-dim">As repetições (mínimo e máximo) que o ginásio propõe nos teus exercícios.</p>
-        {catalog.map((exercise) => (
-          <div key={exercise.id} className="flex items-center gap-2 border-t border-line py-2 first:border-t-0">
-            <span className="min-w-0 flex-1 truncate text-[0.9375rem]">
-              {exercise.name}
-            </span>
-            <input
-              inputMode="numeric"
-              value={exercise.rep_min ?? ''}
-              onChange={(e) => change(exercise.id, { rep_min: e.target.value ? Number(e.target.value) : null })}
-              className={field}
-              aria-label="repetições mínimas"
-            />
-            <span className="text-[0.8125rem] text-dim">–</span>
-            <input
-              inputMode="numeric"
-              value={exercise.rep_max ?? ''}
-              onChange={(e) => change(exercise.id, { rep_max: e.target.value ? Number(e.target.value) : null })}
-              className={field}
-              aria-label="repetições máximas"
-            />
-          </div>
-        ))}
-        <BusyButton
-          busy="A guardar…"
-          disabled={dirty.size === 0}
-          onClick={saveCatalog}
-          className="min-h-12 w-full rounded-xl bg-cta font-semibold text-on-cta disabled:opacity-40"
-        >
-          Guardar exercícios
-        </BusyButton>
       </section>
 
       <section className="space-y-2 rounded-2xl bg-surface p-4 text-[0.8125rem] text-dim">

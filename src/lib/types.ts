@@ -135,17 +135,6 @@ export interface FavoriteWorkout {
   minutes: number
   watts?: number | null
   sport?: string | null
-  exercises?: TemplateExercise[]
-}
-
-// Um exercício de um treino teu: séries, repetições (ou alvo) e carga opcional.
-export interface TemplateExercise {
-  name: string
-  sets: number
-  rep_min: number
-  rep_max: number
-  load_kg?: number | null
-  note?: string // o que o treinador diz («Pés altos na plataforma»; decisão 305)
 }
 
 export interface WeeklyReview {
@@ -280,16 +269,6 @@ export interface PlanBlock {
   } | null
 }
 
-export interface ExerciseLogRow {
-  workout_id: string
-  exercise: string
-  set_index: number
-  reps: number | null
-  load_kg: number | null
-  rpe: number | null
-  created_at: string
-}
-
 export interface Chapter {
   id: string
   order_index: number
@@ -303,16 +282,6 @@ export interface Chapter {
   honest_note: string | null
   photo_path: string | null
   photo_credit: string | null
-}
-
-export interface CatalogExercise {
-  id: string
-  name: string
-  pattern: string
-  knee_safe: boolean
-  rep_min: number | null
-  rep_max: number | null
-  notes: string | null
 }
 
 export interface BodyMeasurement {

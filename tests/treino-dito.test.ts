@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanSaid, favoriteExercises, saidSummary, strengthSets } from '../api/_lib/rules/treino-dito'
+import { cleanSaid, saidSummary } from '../api/_lib/rules/treino-dito'
 import { geminiRequest } from '../api/_lib/rules/gemini'
 import { encodeWav } from '../src/lib/audio'
 
@@ -30,10 +30,6 @@ describe('dizer o treino', () => {
       { reps: 8, load_kg: 62.5 },
     ])
     expect(w.exercises[2]!.sets).toEqual([{ reps: null, load_kg: null }])
-    expect(strengthSets(w.exercises)).toHaveLength(4)
-    expect(strengthSets(w.exercises)[1]).toEqual({ exercise: 'Supino com barra', set_index: 2, reps: 8, load_kg: 62.5, rpe: null })
-    expect(favoriteExercises(w.exercises)[0]).toEqual({ name: 'Supino com barra', sets: 2, rep_min: 8, rep_max: 10, load_kg: 62.5 })
-    expect(favoriteExercises(w.exercises)[1]).toEqual({ name: 'Prancha', sets: 1, rep_min: 8, rep_max: 12, load_kg: null })
   })
 
   it('nos exercícios de tempo as repetições são segundos (até 300)', () => {
