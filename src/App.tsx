@@ -86,7 +86,7 @@ const BarcodeSheet = screen(() => import('./components/sheets/BarcodeSheet'))
 const MenuSheet = screen(() => import('./components/sheets/MenuSheet'))
 const ReviewSheet = screen(() => import('./components/sheets/ReviewSheet'))
 const TemplateSheet = screen(() => import('./components/sheets/TemplateSheet'))
-const PlanoSheet = screen(() => import('./components/sheets/PlanoSheet'))
+const SplitSheet = screen(() => import('./components/sheets/SplitSheet'))
 const DizerTreinoSheet = screen(() => import('./components/sheets/DizerTreinoSheet'))
 const ProjecaoSheet = screen(() => import('./components/sheets/ProjecaoSheet'))
 const MesSheet = screen(() => import('./components/sheets/MesSheet'))
@@ -239,7 +239,7 @@ function SheetFor(sheet: ReturnType<typeof useSheet>): ReactNode {
   if (sheet.name === 'como-medir') return <ComoMedirSheet />
   if (sheet.name === 'meu-treino') return <TemplateSheet key={sheet.params.get('id') ?? 'novo'} />
   if (sheet.name === 'dizer-treino') return <DizerTreinoSheet />
-  if (sheet.name === 'plano') return <PlanoSheet key={sheet.params.get('dia') ?? ''} />
+  if (sheet.name === 'treino-split') return <SplitSheet key={sheet.params.get('fav') ?? ''} />
   if (sheet.name === 'projecao') return <ProjecaoSheet />
   if (sheet.name === 'mes') return <MesSheet key={sheet.params.get('mes') ?? ''} />
   if (sheet.name === 'pergunta') return <PerguntaSheet />

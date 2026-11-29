@@ -18,6 +18,7 @@ import {
   PROMPT_EVOLUTION,
   PROMPT_WORKOUT_SAID,
   PROMPT_MENU_PICK,
+  PROMPT_WORKOUT_SUGGEST,
   readPrompt,
 } from '../_lib/prompts.js'
 
@@ -99,6 +100,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       PROMPT_EVOLUTION,
       PROMPT_WORKOUT_SAID,
       PROMPT_MENU_PICK,
+      PROMPT_WORKOUT_SUGGEST,
     ].map((file) => {
       try {
         return [file, readPrompt(file).length > 0]

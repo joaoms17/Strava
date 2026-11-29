@@ -24,6 +24,7 @@ const KIND_LABEL: Record<string, string> = {
   workout_shot: 'prints do relógio',
   workout_said: 'treinos ditos',
   workout_said_audio: 'treinos ditos (áudio)',
+  workout_suggest: 'treinos sugeridos',
   evolution: 'análises da evolução',
   ask: 'perguntas à app',
   ai_check: 'verificações',

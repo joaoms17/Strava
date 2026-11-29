@@ -60,6 +60,71 @@ export function nextSplit<T extends SplitFavorite>(
 }
 
 // ---------------------------------------------------------------------------
+// «Treino de <split>»: o que vai para a IA (o split, o sítio, o material de
+// casa, os cuidados e os treinos recentes, para variar) e a sugestão limpa
+// que volta (POST /api/workout/suggest).
+
+export const SUGGEST_RECENT_DAYS = 14
+export const DEFAULT_SPLIT_MINUTES = 60
+
+export type SplitPlace = 'casa' | 'ginasio'
+
+const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
+const TYPE_NAME: Record<string, string> = { bike: 'Bicicleta', strength: 'Ginásio', other: 'Outro' }
+
+// Os minutos do teu treino (os do favorito; sem eles, 60).
+export function splitMinutes(split: { workout?: { minutes?: number | null } | null }): number {
+  const m = Number(split.workout?.minutes)
+  return Number.isFinite(m) && m >= 1 && m <= 600 ? Math.round(m) : DEFAULT_SPLIT_MINUTES
+}
+
+export function suggestContext(input: {
+  favorite: { name: string; workout?: { minutes?: number | null } | null }
+  place: SplitPlace
+  goals: unknown
+  recent: readonly { date: string; name?: string | null; type?: string | null }[]
+}) {
+  const goals = (input.goals && typeof input.goals === 'object' ? input.goals : {}) as Record<string, unknown>
+  return {
+    split: input.favorite.name,
+    sitio: input.place,
+    minutos: splitMinutes(input.favorite),
+    material_casa: text(goals.material_casa),
+    cuidados: text(goals.treino_cuidados),
+    recentes: input.recent.map((w) => ({ data: w.date, nome: text(w.name) ?? TYPE_NAME[w.type ?? ''] ?? 'Treino' })),
+  }
+}
+
+export interface SuggestedExercise {
+  nome: string
+  series: number
+  reps: string
+  nota: string
+}
+
+export interface Suggestion {
+  aquecimento: string
+  exercicios: SuggestedExercise[]
+}
+
+// Sem nomes vazios, séries entre 1 e 10 e no máximo 6 exercícios.
+export function cleanSuggestion(raw: {
+  aquecimento?: unknown
+  exercicios?: readonly { nome?: unknown; series?: unknown; reps?: unknown; nota?: unknown }[]
+}): Suggestion {
+  const exercicios = (raw.exercicios ?? [])
+    .map((e) => {
+      const nome = text(e.nome)
+      if (!nome) return null
+      const n = Math.round(Number(e.series))
+      return { nome, series: Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 3, reps: text(e.reps) ?? '', nota: text(e.nota) ?? '' }
+    })
+    .filter((e): e is SuggestedExercise => !!e)
+    .slice(0, 6)
+  return { aquecimento: text(raw.aquecimento) ?? '', exercicios }
+}
+
+// ---------------------------------------------------------------------------
 // «Qual foi?» (decisão 306): um ginásio (ou outro treino) que chegou sozinho
 // — o relógio pelo intervals.icu, o Strava, um print — sem ser um dos teus
 // treinos. Quem tem 2 ou mais splits responde num toque: um dos splits ·

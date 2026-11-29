@@ -126,6 +126,7 @@ const SINGULAR: Record<string, string> = {
   'prints do relógio': 'print do relógio',
   'treinos ditos': 'treino dito',
   'treinos ditos (áudio)': 'treino dito (áudio)',
+  'treinos sugeridos': 'treino sugerido',
   'análises da evolução': 'análise da evolução',
   'planos da semana': 'plano da semana',
   verificações: 'verificação',

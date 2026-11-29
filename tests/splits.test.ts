@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   askWhichWorkout,
+  cleanSuggestion,
   nextSplit,
   qualFoiPatch,
   qualFoiUndo,
+  splitMinutes,
   strengthFavorites,
+  suggestContext,
   type QualFoiWorkout,
   type SplitFavorite,
 } from '../api/_lib/rules/splits'
@@ -143,5 +146,60 @@ describe('«Qual foi?»', () => {
       qual_foi: false,
     })
     expect(qualFoiUndo(w('a', { type: 'other', sport: 'xpto' })).sport).toBe('outro')
+  })
+})
+
+describe('sugestão do treino', () => {
+  const split = fav('costas', 'Costas + Bíceps', { workout: { type: 'strength', minutes: 50 } })
+
+  it('o contexto: o split, o sítio, o material, os cuidados e os recentes', () => {
+    expect(
+      suggestContext({
+        favorite: split,
+        place: 'casa',
+        goals: { material_casa: ' halteres, banco ', treino_cuidados: 'Joelho direito: sem saltos', outro: 1 },
+        recent: [
+          { date: '2026-11-28', name: 'Pernas', type: 'strength' },
+          { date: '2026-11-27', name: null, type: 'bike' },
+        ],
+      }),
+    ).toEqual({
+      split: 'Costas + Bíceps',
+      sitio: 'casa',
+      minutos: 50,
+      material_casa: 'halteres, banco',
+      cuidados: 'Joelho direito: sem saltos',
+      recentes: [
+        { data: '2026-11-28', nome: 'Pernas' },
+        { data: '2026-11-27', nome: 'Bicicleta' },
+      ],
+    })
+  })
+
+  it('sem material nem cuidados: null; sem minutos no treino: 60', () => {
+    const c = suggestContext({ favorite: fav('p', 'Pernas', { workout: { type: 'strength' } }), place: 'ginasio', goals: null, recent: [] })
+    expect(c).toMatchObject({ minutos: 60, material_casa: null, cuidados: null, recentes: [] })
+    expect(splitMinutes({ workout: null })).toBe(60)
+  })
+
+  it('a resposta limpa: sem nomes vazios, séries entre 1 e 10, até 6', () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ nome: `Ex ${i}`, series: 3, reps: '10', nota: '' }))
+    expect(cleanSuggestion({ aquecimento: ' 5 min ', exercicios: many }).exercicios).toHaveLength(6)
+    expect(
+      cleanSuggestion({
+        aquecimento: '',
+        exercicios: [
+          { nome: ' ', series: 3, reps: '10', nota: '' },
+          { nome: 'Remada', series: 14.2, reps: ' 8–12 ', nota: ' Costas direitas ' },
+          { nome: 'Curl', series: 0, reps: '', nota: '' },
+        ],
+      }),
+    ).toEqual({
+      aquecimento: '',
+      exercicios: [
+        { nome: 'Remada', series: 10, reps: '8–12', nota: 'Costas direitas' },
+        { nome: 'Curl', series: 1, reps: '', nota: '' },
+      ],
+    })
   })
 })

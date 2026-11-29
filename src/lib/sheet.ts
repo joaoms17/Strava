@@ -26,6 +26,7 @@ export type SheetName =
   | 'pergunta'
   | 'projecao'
   | 'mes'
+  | 'treino-split'
   | 'plano'
 
 export function useSheet() {

@@ -21,6 +21,7 @@ const routes: Routes = {
   disconnect: () => import('./_workout/intervals.js').then((m) => m.disconnect),
   sync: () => import('./_workout/intervals.js').then((m) => m.sync),
   'parse-said': () => import('./_workout/said.js').then((m) => m.default),
+  suggest: () => import('./_workout/suggest.js').then((m) => m.default),
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
