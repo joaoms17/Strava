@@ -189,14 +189,37 @@ export const WorkoutShotSchema = z.object({
 
 export type WorkoutShot = z.infer<typeof WorkoutShotSchema>
 
-// O que se pede à IA desde o workout-shot.v2 (T18): sem as voltas, o efeito
-// anaeróbio, a potência normalizada, a potência máxima e a cadência máxima —
-// eram lidos e nunca mostrados. As leituras guardadas continuam com a forma
-// completa (`WorkoutShot`): `fullShot` põe esses campos vazios.
+// O que se pede à IA (workout-shot.v3): sem os campos que nunca se mostram
+// (T18: voltas, efeito anaeróbio, potência normalizada e máxima, cadência
+// máxima) nem as séries de ginásio (já não se registam). Os números vêm numa
+// lista com só os que aparecem (`metricas`): o Claude recusa (400) um schema
+// com mais de 16 parâmetros anuláveis, e com um campo anulável por número
+// eram 23. As leituras guardadas continuam com a forma completa
+// (`WorkoutShot`): `fullShot` põe os números no sítio e o resto vazio.
 const SHOT_AI_OMIT = { np_w: true, max_power_w: true, max_cadence: true, anaerobic_te: true, laps: true } as const
+export const SHOT_METRICS = [
+  'total_time_s',
+  'moving_time_s',
+  'distance_km',
+  'avg_hr',
+  'max_hr',
+  'avg_power_w',
+  'avg_cadence',
+  'calories_device',
+  'elevation_gain_m',
+  'aerobic_te',
+  'training_load',
+  'rpe',
+] as const
+type ShotMetric = (typeof SHOT_METRICS)[number]
+const METRICS_OMIT = Object.fromEntries(SHOT_METRICS.map((m) => [m, true])) as { [K in ShotMetric]: true }
 export const SHOT_AI_FIELDS = SHOT_FIELDS.filter((f) => f !== 'np_w' && f !== 'max_cadence')
 export const WorkoutShotAiSchema = WorkoutShotSchema.extend({
-  activity: WorkoutShotSchema.shape.activity.omit(SHOT_AI_OMIT),
+  activity: WorkoutShotSchema.shape.activity
+    .omit(SHOT_AI_OMIT)
+    .omit(METRICS_OMIT)
+    .omit({ strength_sets: true })
+    .extend({ metricas: z.array(z.object({ campo: z.enum(SHOT_METRICS), valor: z.number() })) }),
   field_confidence: z.array(
     z.object({
       field: z.enum(SHOT_AI_FIELDS as [string, ...string[]]),
@@ -208,9 +231,22 @@ export const WorkoutShotAiSchema = WorkoutShotSchema.extend({
 export type WorkoutShotAi = z.infer<typeof WorkoutShotAiSchema>
 
 export function fullShot(shot: WorkoutShotAi): WorkoutShot {
+  const { metricas, ...activity } = shot.activity
+  const metrics = Object.fromEntries(SHOT_METRICS.map((m) => [m, null])) as Record<ShotMetric, number | null>
+  // Um campo repetido fica com o primeiro valor.
+  for (const { campo, valor } of metricas) if (metrics[campo] == null) metrics[campo] = valor
   return {
     ...shot,
-    activity: { ...shot.activity, np_w: null, max_power_w: null, max_cadence: null, anaerobic_te: null, laps: [] },
+    activity: {
+      ...activity,
+      ...metrics,
+      np_w: null,
+      max_power_w: null,
+      max_cadence: null,
+      anaerobic_te: null,
+      laps: [],
+      strength_sets: [],
+    },
     field_confidence: shot.field_confidence as WorkoutShot['field_confidence'],
   }
 }
