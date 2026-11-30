@@ -257,7 +257,7 @@ export default function GallerySheet() {
                 onChange={(e) => patch(key, { note: e.target.value })}
                 placeholder="Nota (ex.: comi metade, com azeite)"
                 enterKeyHint="done"
-                className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-[0.9375rem] placeholder:text-dim focus:border-eat focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-[1rem] placeholder:text-dim focus:border-eat focus:outline-none"
               />
             </section>
           )

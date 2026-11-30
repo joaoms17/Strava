@@ -85,7 +85,7 @@ export default function Ciclo({ today }: { today: string }) {
             value={date}
             max={today}
             onChange={(e) => setDate(e.target.value)}
-            className="h-11 flex-1 rounded-xl border border-line bg-bg px-3 text-[0.9375rem] focus:border-eat focus:outline-none"
+            className="h-11 flex-1 rounded-xl border border-line bg-bg px-3 text-[1rem] focus:border-eat focus:outline-none"
           />
           <button onClick={() => add(date)} className="min-h-11 rounded-xl bg-surface2 px-4 text-[0.9375rem]">
             Marcar

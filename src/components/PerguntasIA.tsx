@@ -44,7 +44,7 @@ export default function PerguntasIA({
               maxLength={200}
               placeholder="Ou escreve a resposta"
               aria-label={`Resposta: ${q.pergunta}`}
-              className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-[0.9375rem] placeholder:text-dim focus:border-eat focus:outline-none"
+              className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-[1rem] placeholder:text-dim focus:border-eat focus:outline-none"
             />
           </div>
         ),
