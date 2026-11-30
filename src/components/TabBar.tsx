@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'wouter'
+import { useBottomBar } from '../lib/barra-fundo'
 import { useSheet } from '../lib/sheet'
 import Icon, { type IconName } from './ui/Icon'
 
@@ -14,8 +15,14 @@ const TABS: ({ href: string; label: string; icon: IconName } | null)[] = [
 export default function TabBar() {
   const [location] = useLocation()
   const sheet = useSheet()
+  // O bug do teclado do iOS 26: a escrever esconde-se; depois, se a janela
+  // ficou encolhida, desce o que falta (lib/barra-fundo.ts).
+  const bar = useBottomBar()
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      style={bar.hidden ? { display: 'none' } : bar.shift ? { transform: `translateY(${bar.shift}px)` } : undefined}
+    >
       <div className="mx-auto flex max-w-md items-start">
         {TABS.map((tab) =>
           tab == null ? (
