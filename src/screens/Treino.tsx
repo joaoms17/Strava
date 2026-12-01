@@ -16,6 +16,7 @@ import BikeHrChart from '../components/BikeHrChart'
 import { useAutoSync } from '../lib/intervals'
 import WorkoutLogOptions from '../components/WorkoutLogOptions'
 import SplitHoje from '../components/SplitHoje'
+import CalendarioTreino from '../components/CalendarioTreino'
 import { useSplits } from '../lib/splits'
 import QualFoi from '../components/QualFoi'
 import PendingInfo from '../components/PendingInfo'
@@ -264,6 +265,16 @@ export default function Treino() {
       )}
       {weekZone2 != null && weekZone2 > 0 && (
         <p className="-mt-2 text-[0.875rem] text-dim">{weekZone2} min em zona 2 (ritmo leve, aeróbio) esta semana.</p>
+      )}
+
+      {/* Os dias de treino num calendário, como o das calorias: força, pernas à parte e o resto. */}
+      {workouts.length > 0 && (
+        <CalendarioTreino
+          workouts={[...workouts, ...(older ?? [])]}
+          today={today}
+          from={older?.length ? older[older.length - 1]!.date : shiftDate(today, -83)}
+          goal={profile.goals?.plano?.ativo && profile.goals.plano.ginasio > 0 ? profile.goals.plano.ginasio : 3}
+        />
       )}
 
       <SplitHoje splits={splits} workouts={workouts} today={today} />
