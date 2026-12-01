@@ -22,6 +22,7 @@ import { OTHER_SPORTS, isOtherSport, type OtherSport, type WorkoutType } from '.
 import { aiLimitReached } from '../_lib/meal-analysis.js'
 import { strengthContext, weightNear } from '../_lib/kcal-context.js'
 import { claimAndParse, type ImportRow } from '../_lib/workout-shot.js'
+import { typeForFavorite } from '../_lib/rules/splits.js'
 
 // Treino (Fase 3): guardar em poucos toques (favorito, «Já fiz», rascunho de
 // um print), juntar um print a uma sessão já registada sem duplicar, editar,
@@ -447,12 +448,14 @@ export const update = post(async ({ db, userId, body, res }) => {
     if (input.favorite_id) {
       const { data: fav } = await db
         .from('favorites')
-        .select('id,name,kind,use_count')
+        .select('id,name,kind,use_count,workout')
         .eq('id', input.favorite_id)
         .maybeSingle()
       if (!fav || fav.kind !== 'workout') throw new HttpError(404, 'Treino não encontrado.')
       patch.favorite_id = fav.id
       patch.name = input.name ?? fav.name
+      const favType = typeForFavorite(workout.type as string, input.type, fav)
+      if (favType) patch.type = favType
       await db
         .from('favorites')
         .update({ use_count: Number(fav.use_count ?? 0) + 1, last_used_at: new Date().toISOString() })

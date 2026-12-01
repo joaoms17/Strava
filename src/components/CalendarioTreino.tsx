@@ -13,7 +13,8 @@ const SIGN: Record<TrainKind, string> = { pernas: 'P', forca: 'F', outro: '•' 
 
 // Treino › o calendário dos treinos, como o das calorias no Balanço: os dias
 // de força (ginásio ou casa) a cheio, os de pernas noutra cor, os outros
-// treinos (bicicleta, caminhada) só com contorno. Cada dia tem também uma
+// treinos (bicicleta, caminhada) só com contorno. Pernas a laranja: no tema
+// claro, o azul do gasto e o roxo do ginásio quase não se distinguiam. Cada dia tem também uma
 // letra (P, F, •), para a cor não ser a única pista. Semana ou Mês, com
 // ‹ › dentro das 12 semanas que o Treino lê. O objetivo da semana é o do
 // plano (goals.plano.ginasio), 3 sem plano.
@@ -49,7 +50,7 @@ export default function CalendarioTreino({
     else setMonth(dir < 0 ? prevMonth : nextMonth)
   }
 
-  const fill: Record<TrainKind, string> = { pernas: colors.burn, forca: colors.gym, outro: 'transparent' }
+  const fill: Record<TrainKind, string> = { pernas: colors.eat, forca: colors.gym, outro: 'transparent' }
   const on = (bg: string) => (contrast(bg, colors.ink) >= contrast(bg, colors.surface) ? colors.ink : colors.surface)
   const style = (c: TrainCell) => {
     if (c.kind === 'pernas' || c.kind === 'forca') {
@@ -129,7 +130,7 @@ export default function CalendarioTreino({
       legend={
         <Legend>
           <Key shape="bar" color={colors.gym} label="F força" />
-          <Key shape="bar" color={colors.burn} label="P pernas" />
+          <Key shape="bar" color={colors.eat} label="P pernas" />
           <Key shape="outline" color={colors.health} label="• outro treino" />
           <Key shape="bar" color={colors.surface2} border={colors.dim} label="sem treino" />
         </Legend>

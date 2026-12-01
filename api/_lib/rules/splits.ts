@@ -185,6 +185,19 @@ export function qualFoiPatch(w: QualFoiWorkout, choice: QualFoiChoice): Record<s
   }
 }
 
+// Ligar um treino a um dos teus treinos (o chip «Treino» na ficha): o tipo
+// passa a ser o desse treino (uma caminhada que afinal foi «Pernas» fica
+// ginásio, e as kcal recalculam-se). Só quando o pedido não diz o tipo.
+export function typeForFavorite(
+  current: string,
+  requested: string | undefined,
+  favorite: { workout?: { type?: string | null } | null },
+): 'bike' | 'strength' | 'other' | undefined {
+  if (requested !== undefined) return undefined
+  const t = favorite.workout?.type
+  return (t === 'bike' || t === 'strength' || t === 'other') && t !== current ? t : undefined
+}
+
 // Anular: o treino volta ao que era (tipo, desporto, nome e sem resposta).
 export function qualFoiUndo(previous: QualFoiWorkout): Record<string, unknown> {
   const sport = previous.sport ?? previous.raw?.sport ?? null

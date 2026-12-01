@@ -63,3 +63,16 @@ describe('calendário dos treinos', () => {
     expect(weeksOnGoal(ws, '2026-12-01', 0)).toBe(0)
   })
 })
+
+describe('ligar um treino a um split muda o tipo', () => {
+  it('uma caminhada que afinal foi «Pernas» passa a força; o resto fica', async () => {
+    const { typeForFavorite } = await import('../api/_lib/rules/splits')
+    const pernas = { workout: { type: 'strength' } }
+    expect(typeForFavorite('other', undefined, pernas)).toBe('strength')
+    expect(typeForFavorite('strength', undefined, pernas)).toBeUndefined()
+    // O pedido diz o tipo: ganha o pedido.
+    expect(typeForFavorite('other', 'other', pernas)).toBeUndefined()
+    // Favorito sem tipo (antigo): não mexe.
+    expect(typeForFavorite('other', undefined, { workout: null })).toBeUndefined()
+  })
+})
