@@ -62,7 +62,7 @@ import { hojeActionCard } from '../lib/cartao-hoje'
 import { monthBanner } from '../../api/_lib/rules/mes'
 import { dayBundleArgs, dayBundleMissing, parseDayBundle } from '../lib/dia-pacote'
 import PrevisaoPeso from '../components/PrevisaoPeso'
-import { TREND_DAYS, predictWeight, type PredictionMeal, type WeightPrediction } from '../../api/_lib/rules/previsao-peso'
+import { SLOPE_DAYS, TREND_DAYS, predictWeight, type PredictionMeal, type WeightPrediction } from '../../api/_lib/rules/previsao-peso'
 
 interface DayData {
   date: string // o dia destes dados (ao mudar de dia, os antigos não aparecem por baixo do novo)
@@ -176,7 +176,7 @@ async function loadDayCore(date: string): Promise<Record<'meals' | 'deleted' | '
 async function loadPredictionRows(date: string) {
   const yesterday = shiftDate(date, -1)
   const [weights, meals, workouts] = await Promise.all([
-    supabase.from('weights').select('date,kg').gte('date', shiftDate(yesterday, -(TREND_DAYS - 1))).lt('date', date),
+    supabase.from('weights').select('date,kg').gte('date', shiftDate(yesterday, -(SLOPE_DAYS - 1))).lt('date', date),
     supabase
       .from('meals_counted')
       .select('date,kcal,carbs,status,tags,items,order_people')

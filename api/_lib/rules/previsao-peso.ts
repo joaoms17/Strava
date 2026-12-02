@@ -1,23 +1,33 @@
 // Previsão do peso de hoje (no Hoje, de manhã, antes da pesagem): o peso de
-// ontem puxado um pouco para a média da semana, mais o que o dia de ontem
-// deixa na balança (kcal contra o gasto, hidratos acima do costume, treino de
-// pernas, comida de restaurante). Coeficientes calibrados contra os últimos
-// 2 meses de pesagens: erro médio ≈ 0,30 kg, contra 0,39 de «igual a ontem».
+// ontem puxado para a média da semana (30 %), mais a tendência das últimas 2
+// semanas (o que desce por dia), mais o que o dia de ontem deixa na balança
+// (kcal contra o gasto, hidratos acima do costume, treino de pernas, comida
+// de restaurante). Calibrado contra as pesagens de 10 out a 2 dez de 2026
+// (52 dias): erro médio 0,33 kg e sem desvio, contra 0,35 e −0,13 kg (a
+// previsão ficava sempre acima) só com 15 % da semana e sem tendência, e
+// 0,40 de «igual a ontem». Dar mais peso à semana (50 % ou mais) piorava.
 // Sem supabase nem node.
 import { shiftDate } from './nutritional-day.js'
 
-// O peso de ontem pesa 85 %; a média dos 7 dias até ontem, 15 %.
-export const WEIGHT_YESTERDAY_COEF = 0.85
-export const WEIGHT_TREND_COEF = 0.15
+// O peso de ontem pesa 70 %; a média dos 7 dias até ontem, 30 %.
+export const WEIGHT_YESTERDAY_COEF = 0.7
+export const WEIGHT_TREND_COEF = 0.3
 export const TREND_DAYS = 7
+// A tendência: a reta das pesagens dos 14 dias até ontem (kg por dia), com
+// pelo menos 5 pesagens e no máximo ±0,2 kg/dia (um erro de registo não a
+// leva para longe).
+export const SLOPE_DAYS = 14
+export const MIN_SLOPE_WEIGHTS = 5
+export const MAX_SLOPE_KG_DAY = 0.2
 // kcal por kg de tecido (o balanço de ontem passa para kg).
 export const KCAL_PER_KG = 7700
 // Cada 100 g de hidratos acima do costume: +0,3 kg (glicogénio e água).
 export const CARBS_COEF_PER_100G = 0.3
 export const LEG_DAY_KG = 0.3
 export const RESTAURANT_KG = 0.3
-// O intervalo mostrado: previsão ± 0,4 kg.
-export const RANGE_KG = 0.4
+// O intervalo mostrado: previsão ± 0,5 kg (3 em cada 4 pesagens caíram lá
+// dentro; com ± 0,4, só 63 %).
+export const RANGE_KG = 0.5
 // Um dia que conta: pelo menos 2 refeições e 600 kcal.
 export const MIN_DAY_MEALS = 2
 export const MIN_DAY_KCAL = 600
@@ -50,12 +60,13 @@ export interface WeightPredictionInput {
   yesterdayWorkouts: { name?: string | null; type?: string | null }[]
 }
 
-export type PredictionReasonId = 'kcal' | 'hidratos' | 'pernas' | 'restaurante' | 'media'
+export type PredictionReasonId = 'kcal' | 'hidratos' | 'pernas' | 'restaurante' | 'media' | 'tendencia'
 
 export interface PredictionReason {
   id: PredictionReasonId
   kg: number // o efeito na previsão
-  // kcal: ontem − gasto; hidratos: g ontem − costume; media: peso de ontem − média.
+  // kcal: ontem − gasto; hidratos: g ontem − costume; media: peso de ontem −
+  // média; tendencia: kg por semana nas últimas 2 semanas.
   amount: number
 }
 
@@ -91,6 +102,29 @@ function restaurantMeal(m: PredictionMeal): boolean {
   return (m.items ?? []).some((i) => RESTAURANT_FAT.test(i.name ?? ''))
 }
 
+// A reta das pesagens dos últimos SLOPE_DAYS dias até `yesterday` (uma por
+// dia: a primeira), em kg por dia; 0 com poucas pesagens.
+export function weightSlope(weights: { date: string; kg: number }[], yesterday: string): number {
+  const from = shiftDate(yesterday, -(SLOPE_DAYS - 1))
+  const byDate = new Map<string, number>()
+  for (const w of weights) {
+    const kg = Number(w.kg)
+    if (w.date >= from && w.date <= yesterday && Number.isFinite(kg) && !byDate.has(w.date)) byDate.set(w.date, kg)
+  }
+  if (byDate.size < MIN_SLOPE_WEIGHTS) return 0
+  const points = [...byDate].map(([date, kg]) => ({ x: -dayDiff(date, yesterday), y: kg }))
+  const mx = points.reduce((a, p) => a + p.x, 0) / points.length
+  const my = points.reduce((a, p) => a + p.y, 0) / points.length
+  const sxx = points.reduce((a, p) => a + (p.x - mx) ** 2, 0)
+  if (sxx === 0) return 0
+  const slope = points.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / sxx
+  return Math.max(-MAX_SLOPE_KG_DAY, Math.min(MAX_SLOPE_KG_DAY, slope))
+}
+
+function dayDiff(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
+}
+
 // A previsão do peso de `today`, ou null sem dados que cheguem (sem pesagem
 // ontem, ou um dia de ontem que não parece completo).
 export function predictWeight(input: WeightPredictionInput): WeightPrediction | null {
@@ -112,6 +146,7 @@ export function predictWeight(input: WeightPredictionInput): WeightPrediction | 
   }
   const trend = [...byDate.values()].reduce((a, kg) => a + kg, 0) / byDate.size
   const base = WEIGHT_YESTERDAY_COEF * wy + WEIGHT_TREND_COEF * trend
+  const t = weightSlope(input.weights, yesterday)
 
   const balance = input.tdee != null && input.tdee > 0 ? yDay.kcal - input.tdee : null
   const e = balance != null ? balance / KCAL_PER_KG : 0
@@ -131,13 +166,14 @@ export function predictWeight(input: WeightPredictionInput): WeightPrediction | 
   const restaurant = input.meals.some((m) => m.date === yesterday && counted(m) && restaurantMeal(m))
   const r = restaurant ? RESTAURANT_KG : 0
 
-  const kg = base + e + c + l + r
+  const kg = base + t + e + c + l + r
   const candidates: PredictionReason[] = [
     { id: 'kcal', kg: e, amount: balance ?? 0 },
     { id: 'hidratos', kg: c, amount: carbsDiff ?? 0 },
     { id: 'pernas', kg: l, amount: 0 },
     { id: 'restaurante', kg: r, amount: 0 },
     { id: 'media', kg: base - wy, amount: wy - trend },
+    { id: 'tendencia', kg: t, amount: t * 7 },
   ]
   const reasons = candidates
     .filter((x) => Math.abs(x.kg) >= REASON_MIN_KG)

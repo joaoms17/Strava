@@ -7,7 +7,9 @@ import {
   RESTAURANT_KG,
   WEIGHT_TREND_COEF,
   WEIGHT_YESTERDAY_COEF,
+  MAX_SLOPE_KG_DAY,
   predictWeight,
+  weightSlope,
   type PredictionMeal,
   type WeightPredictionInput,
 } from '../api/_lib/rules/previsao-peso'
@@ -70,8 +72,9 @@ describe('previsão do peso de hoje', () => {
     const trend = (79 + 78.5 + 78) / 3
     const expected = WEIGHT_YESTERDAY_COEF * 78 + WEIGHT_TREND_COEF * trend + (2000 - 2600) / KCAL_PER_KG
     expect(p.kg).toBeCloseTo(expected, 6)
-    // A média (78,5) está acima de ontem: puxa para cima.
-    expect(p.reasons.map((r) => r.id)).toEqual([]) // 0,075 e −0,078: abaixo de 0,1
+    // A média (78,5) está acima de ontem: puxa para cima (+0,15); as kcal
+    // (−0,078) ficam abaixo de 0,1. Só 4 pesagens em 14 dias: sem tendência.
+    expect(p.reasons.map((r) => r.id)).toEqual(['media'])
   })
 
   it('sem gasto: as kcal não contam', () => {
@@ -156,3 +159,35 @@ describe('previsão do peso de hoje', () => {
     expect(p.kg - p.low).toBeCloseTo(RANGE_KG, 9)
   })
 })
+
+describe('a tendência das últimas 2 semanas', () => {
+  // A descer 0,1 kg por dia durante 14 dias, até ontem (78).
+  const falling = Array.from({ length: 14 }, (_, i) => ({ date: shiftDays(YESTERDAY, -i), kg: 78 + 0.1 * i }))
+
+  it('a reta das pesagens, em kg por dia', () => {
+    expect(weightSlope(falling, YESTERDAY)).toBeCloseTo(-0.1, 6)
+  })
+
+  it('poucas pesagens (menos de 5): sem tendência', () => {
+    expect(weightSlope(falling.slice(0, 4), YESTERDAY)).toBe(0)
+  })
+
+  it('limitada a ±0,2 kg por dia (um erro de registo)', () => {
+    const steep = falling.map((w, i) => ({ ...w, kg: 78 + 1 * i }))
+    expect(weightSlope(steep, YESTERDAY)).toBe(-MAX_SLOPE_KG_DAY)
+  })
+
+  it('entra na previsão e aparece como razão', () => {
+    const flat = predictWeight(input())!
+    const p = predictWeight(input({ weights: falling }))!
+    // A média dos 7 dias (78,3) puxa para cima; a tendência, −0,1 para baixo.
+    const expected = WEIGHT_YESTERDAY_COEF * 78 + WEIGHT_TREND_COEF * 78.3 - 0.1
+    expect(p.kg).toBeCloseTo(expected, 6)
+    expect(flat.kg).toBeCloseTo(78, 6)
+    expect(p.reasons.find((r) => r.id === 'tendencia')).toMatchObject({ amount: expect.closeTo(-0.7, 6) })
+  })
+})
+
+function shiftDays(date: string, n: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+}
