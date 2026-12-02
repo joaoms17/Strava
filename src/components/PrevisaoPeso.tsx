@@ -20,7 +20,9 @@ function reasonText(r: PredictionReason): string {
     case 'restaurante':
       return 'Comida de restaurante ontem'
     case 'media':
-      return `Ontem estavas ${r.amount > 0 ? 'acima' : 'abaixo'} da tua média`
+      return `Ontem estavas ${r.amount > 0 ? 'acima' : 'abaixo'} da tua média da semana`
+    case 'tendencia':
+      return `A tua tendência das últimas 2 semanas (${r.amount < 0 ? '−' : '+'}${fmt1(Math.abs(r.amount))} kg por semana)`
   }
 }
 
