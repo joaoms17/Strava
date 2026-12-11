@@ -4,6 +4,7 @@ import BottomSheet from '../ui/BottomSheet'
 import PhotoButton from '../ui/PhotoButton'
 import WhenPicker from '../ui/WhenPicker'
 import Icon from '../ui/Icon'
+import DitarButton from '../ui/DitarButton'
 import { TAG_LABEL, chip, toggle } from '../ui/Chips'
 import { supabase } from '../../lib/supabase'
 import { useSheet } from '../../lib/sheet'
@@ -397,18 +398,22 @@ export default function CaptureSheet() {
                 : 'O que comeste? Ex.: 2 ovos mexidos, torrada, café com leite'
             }
             className={`block w-full resize-none rounded-2xl border border-line bg-bg px-4 py-3 text-[1.0625rem] placeholder:text-dim focus:border-eat focus:outline-none ${
-              reviewing ? '' : 'pr-14'
+              reviewing ? 'pr-14' : 'pr-24'
             }`}
           />
-          {!reviewing && (
-            <button
-              onClick={() => fileInput.current?.click()}
-              aria-label="Juntar foto ao texto"
-              className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-xl text-dim"
-            >
-              <Icon name="camera" size={22} />
-            </button>
-          )}
+          {/* 🎤 Ditar com a voz do telemóvel; sem ela, fica só o microfone do teclado. */}
+          <div className="absolute top-2 right-2 flex">
+            <DitarButton value={text} onChange={setText} compact />
+            {!reviewing && (
+              <button
+                onClick={() => fileInput.current?.click()}
+                aria-label="Juntar foto ao texto"
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-dim"
+              >
+                <Icon name="camera" size={22} />
+              </button>
+            )}
+          </div>
           <input
             ref={fileInput}
             type="file"
@@ -438,7 +443,7 @@ export default function CaptureSheet() {
             ))}
           </div>
         ) : (
-          <p className="-mt-2 text-[0.8125rem] text-dim">Escreve ou dita (microfone do teclado). A conta chega sozinha.</p>
+          <p className="-mt-2 text-[0.8125rem] text-dim">Escreve, ou toca no 🎤 e diz o que comeste. A conta chega sozinha.</p>
         )}
         {hasContent && people.length > 0 && (
           <AlsoFor

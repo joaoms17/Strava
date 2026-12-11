@@ -9,12 +9,14 @@ import { nutritionalDay } from '../../lib/day'
 import { emitDataChanged } from '../../lib/events'
 import { sameDaySession, saveWorkout } from '../../lib/workout-actions'
 import { MAX_AUDIO_SECONDS, canRecord, startRecording, toWavBase64, type Recording } from '../../lib/audio'
+import { canDictate } from '../../lib/voz'
 import { lisbonInstant } from '../../../api/_lib/rules/momentos'
 import { SPORT_LABEL, workoutKcal } from '../../../api/_lib/rules/targets'
 import { saidSummary, type SaidWorkout } from '../../../api/_lib/rules/treino-dito'
 import type { Favorite, FavoriteWorkout, Workout } from '../../lib/types'
 import BottomSheet from '../ui/BottomSheet'
 import Icon from '../ui/Icon'
+import DitarButton from '../ui/DitarButton'
 import { DayChips } from '../ui/Chips'
 import SameSession from '../SameSession'
 
@@ -232,7 +234,10 @@ export default function DizerTreinoSheet() {
               className="w-full rounded-2xl border border-line bg-bg p-3 text-[1.0625rem] placeholder:text-dim focus:border-eat focus:outline-none"
               aria-label="O que fizeste no treino"
             />
-            {canRecord() && phase === 'input' && (
+            {/* A voz do telemóvel escreve no campo (o Claude não aceita áudio); a
+                gravação para a IA só fica quando o telemóvel não sabe ditar. */}
+            {phase === 'input' && canDictate() && <DitarButton value={text} onChange={setText} label="Ditar o treino" />}
+            {canRecord() && !canDictate() && phase === 'input' && (
               <button
                 onClick={() => void record()}
                 className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface2 font-display text-[1.125rem] font-bold tracking-[0.06em] uppercase"
