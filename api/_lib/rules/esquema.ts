@@ -5,7 +5,7 @@
 
 // A última migração do repositório que escreve schema_version. Sobe com cada
 // migração nova (tests/guardas.test.ts confirma que o ficheiro existe).
-export const SCHEMA_VERSION = 20261123000000
+export const SCHEMA_VERSION = 20261213000000
 
 // em_dia: igual; atrasada: faltam migrações na base de dados; adiantada: a
 // base de dados tem migrações que este código ainda não conhece (um deploy
@@ -84,6 +84,7 @@ export const MIGRATIONS = [
   '20261113000062_dia_num_pedido.sql',
   '20261113000063_favoritas_miniatura.sql',
   '20261123000000_perguntas_ia.sql',
+  '20261213000000_passadeira.sql',
 ] as const
 
 // A app só fica parada no «A app precisa de uma atualização» por migrações
