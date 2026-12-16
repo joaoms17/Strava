@@ -107,7 +107,7 @@ export default function PesoChart({
         date: path.end.date,
         value: path.end.value,
         // Um intervalo, não um dia (a data exata prometia mais do que se sabe).
-        label: `${path.reachesInView ? '' : '→ '}${kg(targetKg!)} kg · ${
+        label: `${path.reachesInView ? '' : '→ '}${kg(targetKg!)} kg, ${
           p.weight.late == null
             ? `a partir de ${fmtDayMon(p.weight.early, today)}`
             : `${fmtDayMon(p.weight.early, today)}–${fmtDayMon(p.weight.late, today)}`

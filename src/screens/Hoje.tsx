@@ -1369,7 +1369,7 @@ export default function Hoje() {
       {data.deleted.length > 0 && (
         <div className="space-y-2">
           <button onClick={() => setShowDeleted(!showDeleted)} className="min-h-11 text-[0.8125rem] text-dim" aria-expanded={showDeleted}>
-            Apagados ({data.deleted.length}) {showDeleted ? '▾' : '›'}
+            Apagados ({data.deleted.length}) <Icon name="chevron" size={16} className={`ml-1 inline-block align-[-2px] transition-transform duration-300 ${showDeleted ? 'rotate-90' : ''}`} />
           </button>
           {showDeleted &&
             data.deleted.map((meal) => (

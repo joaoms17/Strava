@@ -47,7 +47,7 @@ export default function Resumo({ data, today }: { data: CorpoData; today: string
   // «Esta semana: −0,3 kg»: o peso médio de hoje contra o de há 7 dias (o mesmo do 1S).
   const weekTrend = weekTrendChange(trend, today, data.projection.input.waterDay)
   const thisWeek = weekShort(weekTrend)
-  const waterNote = weekTrend?.water ? ' · semana de água' : ''
+  const waterNote = weekTrend?.water ? ', semana de água' : ''
 
   // «Desde o início»: a cintura e a %G só com medições no mesmo sítio da última.
   const height = Number(profile.height_cm ?? 183)
@@ -74,7 +74,7 @@ export default function Resumo({ data, today }: { data: CorpoData; today: string
   })
   // Cada número diz de quando conta, quando não é da primeira pesagem (a
   // primeira cintura no mesmo sítio pode ser semanas depois).
-  const from = (date: string | null) => (since && date && date !== since.since ? ` · desde ${fmtDayMonth(date)}` : '')
+  const from = (date: string | null) => (since && date && date !== since.since ? `, desde ${fmtDayMonth(date)}` : '')
   const tiles = since
     ? [
         since.kg != null ? { value: `${signed1(since.kg)} kg`, label: 'peso médio', good: since.kgGood } : null,
@@ -137,7 +137,7 @@ export default function Resumo({ data, today }: { data: CorpoData; today: string
 
       {since && tiles.length > 0 && (
         <div className="space-y-2 border-t border-line pt-3">
-          <p className="label">Desde o início · {fmtDayMonth(since.since)}</p>
+          <p className="label">Desde o início: {fmtDayMonth(since.since)}</p>
           <div className="grid grid-cols-3 gap-2">
             {tiles.map((t) => (
               <div key={t.label} className="rounded-xl bg-surface2 px-2.5 py-2">

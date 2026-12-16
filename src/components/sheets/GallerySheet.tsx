@@ -197,8 +197,8 @@ export default function GallerySheet() {
               </div>
               {at ? (
                 <p className="text-[0.9375rem]">
-                  {SLOT_LABEL[slotOf(at)]} · <span className="tabular-nums">{timeOf(at.toISOString())}</span>
-                  {day !== today && <span className="text-dim"> · {fmtDayShort(day!)}</span>}
+                  {SLOT_LABEL[slotOf(at)]}, <span className="tabular-nums">{timeOf(at.toISOString())}</span>
+                  {day !== today && <span className="text-dim">, {fmtDayShort(day!)}</span>}
                   {group.length > 1 && (
                     <button
                       onClick={() => setSplit((prev) => new Set(prev).add(key))}

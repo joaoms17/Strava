@@ -107,7 +107,7 @@ export default function GorduraChart({ rows, from, today, week = false }: { rows
               <span className="text-[1.0625rem] font-semibold">{' '}%</span>
             </p>
             <p className="min-w-0 text-[0.875rem] leading-snug text-dim">
-              agora · alvo {model.target}&nbsp;%{model.last.usual != null && <> · {usualNeckLabel(model.last.usual)}</>}
+              agora, alvo {model.target}&nbsp;%{model.last.usual != null && <>, {usualNeckLabel(model.last.usual)}</>}
             </p>
           </div>
         </>
@@ -123,7 +123,7 @@ export default function GorduraChart({ rows, from, today, week = false }: { rows
         <div className="space-y-2" aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <p className="font-semibold text-ink">
-              {fmtDayMonth(selected.date)} · {fmt1(selected.value)}&nbsp;%
+              {fmtDayMonth(selected.date)}, {fmt1(selected.value)}&nbsp;%
             </p>
             {model.shown.length > 1 && (
               <div className="flex shrink-0 gap-1">

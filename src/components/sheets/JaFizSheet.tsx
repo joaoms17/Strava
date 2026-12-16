@@ -178,7 +178,7 @@ export default function JaFizSheet() {
             onClick={() => save()}
             className="min-h-14 w-full rounded-2xl bg-cta font-display text-[1.1875rem] font-bold tracking-[0.06em] text-on-cta uppercase disabled:opacity-40"
           >
-            {`Guardar${preview.kcal > 0 ? ` · +${fmtKcal(preview.kcal)}` : ''}`}
+            {`Guardar${preview.kcal > 0 ? `, +${fmtKcal(preview.kcal)}` : ''}`}
           </BusyButton>
         )
       }

@@ -73,5 +73,5 @@ export function dayLabel(date: string, today: string): string {
 export function whenLabel(when: When, today: string): string {
   const day = dayLabel(when.date, today)
   if (when.slot == null) return day
-  return `${day} · ${when.slot === 'agora' ? 'agora' : SLOT_LABEL[when.slot].toLowerCase()}`
+  return `${day}, ${when.slot === 'agora' ? 'agora' : SLOT_LABEL[when.slot].toLowerCase()}`
 }

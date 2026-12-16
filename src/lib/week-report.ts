@@ -101,7 +101,7 @@ export function drawWeekReport(r: WeekReport): HTMLCanvasElement {
 
 // Partilha (folha do iPhone) ou, sem isso, descarrega o PNG.
 export async function shareWeekReport(r: WeekReport): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  return shareCanvas(drawWeekReport(r), `semana-${r.range.replace(/\s+/g, '-')}.png`, `A minha semana · ${r.range}`)
+  return shareCanvas(drawWeekReport(r), `semana-${r.range.replace(/\s+/g, '-')}.png`, `A minha semana: ${r.range}`)
 }
 
 export async function shareCanvas(

@@ -35,7 +35,7 @@ export default function PrevisaoPeso({ prediction, actualKg }: { prediction: Wei
     const diff = Math.round((Math.round(actualKg * 10) / 10 - shown) * 10) / 10
     return (
       <p className="rounded-2xl border border-line px-4 py-3 text-[0.9375rem] text-dim tabular-nums">
-        Previsto {fmt1(shown)} · pesaste {fmt1(actualKg)}{' '}
+        Previsto {fmt1(shown)}, pesaste {fmt1(actualKg)}{' '}
         ({`${diff < 0 ? '−' : diff > 0 ? '+' : ''}${fmt1(Math.abs(diff))}`})
       </p>
     )

@@ -103,7 +103,7 @@ export default function BalancoMes({ today, days, health }: { today: string; day
                 <span className="num w-6 text-dim">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{f.name}</span>
                 <span className="shrink-0 text-[0.875rem] text-dim tabular-nums">
-                  {f.count}× · ≈ {fmtKcal(f.kcal)} kcal
+                  {f.count}×, ≈ {fmtKcal(f.kcal)} kcal
                 </span>
               </li>
             ))}

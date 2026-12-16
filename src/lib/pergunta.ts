@@ -66,17 +66,17 @@ export async function runAskAction(
 ): Promise<boolean> {
   switch (action.type) {
     case 'log_favorite': {
-      const when = [dayWord(action.date, today), action.slot ? SLOT_LABEL[action.slot].toLowerCase() : null].filter(Boolean).join(' · ')
+      const when = [dayWord(action.date, today), action.slot ? SLOT_LABEL[action.slot].toLowerCase() : null].filter(Boolean).join(', ')
       return logFavorite({ id: action.favorite_id, name: action.name }, action.date, toast, action.slot, when, action.portion)
     }
     case 'repeat_meal': {
-      const when = [dayWord(action.date, today), action.slot ? SLOT_LABEL[action.slot].toLowerCase() : null].filter(Boolean).join(' · ')
-      return repeatMeal(action.meal_id, action.date, `Registado · ${action.name} · ${when}`, toast, action.slot)
+      const when = [dayWord(action.date, today), action.slot ? SLOT_LABEL[action.slot].toLowerCase() : null].filter(Boolean).join(', ')
+      return repeatMeal(action.meal_id, action.date, `Registado: ${action.name}, ${when}`, toast, action.slot)
     }
     case 'add_shopping_items': {
       const before = addShoppingItems(action.items)
       const count = action.items.length
-      toast(`Na lista de compras · ${count} ${count === 1 ? 'coisa' : 'coisas'}`, [
+      toast(`Na lista de compras: ${count} ${count === 1 ? 'coisa' : 'coisas'}`, [
         { label: 'Ver', run: () => navigate('/favoritos?separador=compras') },
         { label: 'Anular', run: () => setShoppingExtra(before) },
       ])

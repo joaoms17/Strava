@@ -162,7 +162,7 @@ export default function QualFoi({
               <span className="mt-1 block text-[0.9375rem] text-dim">
                 {workoutTitle(w)} de {w.date === today ? 'hoje' : fmtDayShort(w.date)}
                 {w.started_at && !w.raw?.hora_estimada ? `, ${timeOf(w.started_at)}` : ''}
-                {w.minutes != null ? ` · ${w.minutes} min` : ''}
+                {w.minutes != null ? `, ${w.minutes} min` : ''}
                 {kcalOfWorkout(w).replace(' kcal do treino', ' kcal')}
               </span>
             </p>

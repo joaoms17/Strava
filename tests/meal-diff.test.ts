@@ -7,10 +7,10 @@ const queijo = { name: 'Queijo', grams: 30, kcal: 110, protein: 7, carbs: 0, fat
 
 describe('diferença de uma correção', () => {
   it('gramas mudados e kcal a menos', () => {
-    expect(diffText([arroz], [{ ...arroz, grams: 90, kcal: 115 }])).toBe('Arroz 180 → 90 g · menos 120 kcal')
+    expect(diffText([arroz], [{ ...arroz, grams: 90, kcal: 115 }])).toBe('Arroz 180 → 90 g, menos 120 kcal')
   })
   it('item retirado', () => {
-    expect(diffText([arroz, queijo], [arroz])).toBe('sem queijo · menos 110 kcal')
+    expect(diffText([arroz, queijo], [arroz])).toBe('sem queijo, menos 110 kcal')
   })
 })
 

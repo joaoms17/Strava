@@ -266,7 +266,7 @@ export default function MealSheet() {
     if (!result) return
     await afterWrite(result.meal)
     const mealId = current.id
-    toast(`${confirming ? 'Confirmado' : 'Guardado'} · ${diffText(result.previous.items, result.meal.items)}`, [
+    toast(`${confirming ? 'Confirmado' : 'Guardado'}, ${diffText(result.previous.items, result.meal.items)}`, [
       {
         label: 'Anular',
         run: async () => {
@@ -332,7 +332,7 @@ export default function MealSheet() {
     }
     const mealId = current.id
     const paths = { photo_paths: current.photo_paths ?? [], thumb_paths: current.thumb_paths ?? [], image_hashes: current.image_hashes ?? [] }
-    toast(`Lida outra vez · ${diffText(previous.items, result.meal.items)}`, [
+    toast(`Lida outra vez: ${diffText(previous.items, result.meal.items)}`, [
       {
         label: 'Anular',
         run: async () => {
@@ -369,7 +369,7 @@ export default function MealSheet() {
       toast(`Não consegui estimar outra vez: ${result.reread_error ?? 'tenta mais logo'}.`)
       return
     }
-    toast(`Estimado com as tuas respostas · ${diffText(previous.items, result.meal.items)}`, [
+    toast(`Estimado com as tuas respostas: ${diffText(previous.items, result.meal.items)}`, [
       { label: 'Anular', run: () => undo({ items: previous.items, undo: true, ...(previous.status === 'por_rever' ? { confirm: false } : {}) }) },
     ])
   }
@@ -483,7 +483,7 @@ export default function MealSheet() {
     setSuggest(false)
     setMode('view')
     emitDataChanged()
-    toast(`Guardada nas favoritas · ${favName}`, [
+    toast(`Guardada nas favoritas: ${favName}`, [
       {
         label: 'Anular',
         run: async () => {
@@ -596,8 +596,8 @@ export default function MealSheet() {
     <BottomSheet
       title={
         <span>
-          {SLOT_LABEL[mealSlot]} · <span className="tabular-nums">{timeOf(current.logged_at)}</span>
-          {current.date !== today && <span className="text-dim"> · {fmtDayShort(current.date)}</span>}
+          {SLOT_LABEL[mealSlot]}, <span className="tabular-nums">{timeOf(current.logged_at)}</span>
+          {current.date !== today && <span className="text-dim">, {fmtDayShort(current.date)}</span>}
         </span>
       }
       onClose={sheet.close}
@@ -768,7 +768,7 @@ export default function MealSheet() {
                   {orderPeople != null && (
                     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2">
                       <p className="text-[0.9375rem]">
-                        <span className="font-semibold">Pedido para {orderPeople}</span> ·{' '}
+                        <span className="font-semibold">Pedido para {orderPeople}</span> ,{' '}
                         {orderPeople === 2 ? 'divide em ½' : 'escolhe a tua porção'}
                       </p>
                       {halfWith && (

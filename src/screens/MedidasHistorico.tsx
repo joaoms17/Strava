@@ -107,13 +107,13 @@ export default function MedidasHistorico() {
               <p className="text-[0.9375rem]">
                 {ZONE_ORDER.filter((z) => zoneValue(m, z) != null)
                   .map((z) => zoneText(m, index, z))
-                  .join(' · ')}
+                  .join(', ')}
               </p>
               {c && (
                 <p className="text-[0.875rem] text-dim">
-                  Gordura cerca de {fmt1(c.shown.fatKg)} kg ({fmt1(c.pct)} %) · Massa magra {fmt1(c.shown.leanKg)} kg · peso{' '}
+                  Gordura cerca de {fmt1(c.shown.fatKg)} kg ({fmt1(c.pct)} %), massa magra {fmt1(c.shown.leanKg)} kg, peso{' '}
                   {fmt1(Number(m.weight_used_kg))} kg
-                  {usual != null && <> · {usualNeckLabel(usual)}</>}
+                  {usual != null && <>, {usualNeckLabel(usual)}</>}
                 </p>
               )}
               {m.flags

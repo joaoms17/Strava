@@ -58,7 +58,7 @@ export default function TreinoCharts({ data, period, from, today }: { data: Corp
     const current = mondayOf(today)
     const weeks = stats.filter((w) => w.monday >= mondayOf(from))
     const best = bestWeek(weeks.filter((w) => w.monday < current).map(forReading))
-    const bestMarks: Mark[] = best ? [{ id: 'melhor', date: best.monday, value: best.bike + best.gym, label: `${best.bike + best.gym} min · melhor semana`, priority: 3, prefer: 'above' }] : []
+    const bestMarks: Mark[] = best ? [{ id: 'melhor', date: best.monday, value: best.bike + best.gym, label: `${best.bike + best.gym} min, melhor semana`, priority: 3, prefer: 'above' }] : []
     const reading = trainingReading(stats.map(forReading), current, period, from, today)
     const yMax = Math.max(60, ...weeks.map(total))
     const yScale = niceScale(0, yMax, 4)

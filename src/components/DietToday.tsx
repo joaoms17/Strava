@@ -57,7 +57,7 @@ export default function DietToday({
     // Na refeição desta hora fica agora; nas outras, à hora habitual dela.
     const now = isToday && slotOf(new Date()) === slot
     void runBusy('A registar…', () =>
-      logFavorite(fav, now ? null : date, toast, slot, `${dayLabel(date, today)} · ${SLOT_LABEL[slot].toLowerCase()}`),
+      logFavorite(fav, now ? null : date, toast, slot, `${dayLabel(date, today)}, ${SLOT_LABEL[slot].toLowerCase()}`),
     )
   }
 

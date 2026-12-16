@@ -143,10 +143,10 @@ export default function DietSheet() {
           <p className="text-center text-[0.875rem] tabular-nums">
             {hasMeals ? (
               <>
-                <span className="font-semibold">{fmtKcal(totals.kcal)} kcal</span> · {fmtInt(totals.protein)} g proteína
+                <span className="font-semibold">{fmtKcal(totals.kcal)} kcal</span>, {fmtInt(totals.protein)} g proteína
                 <span className="text-dim">
                   {' '}
-                  · plano {fmtKcal(profile.base_kcal)} kcal ({kcalDiff > 0 ? '+' : kcalDiff < 0 ? '−' : ''}
+                  , plano {fmtKcal(profile.base_kcal)} kcal ({kcalDiff > 0 ? '+' : kcalDiff < 0 ? '−' : ''}
                   {fmtKcal(Math.abs(kcalDiff))})
                 </span>
               </>
@@ -204,7 +204,7 @@ export default function DietSheet() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[0.9375rem]">{fav.name}</span>
                         <span className="block text-[0.8125rem] text-dim tabular-nums">
-                          {i === 0 ? 'habitual' : 'alternativa'} · {fmtKcal(fav.kcal)}&nbsp;kcal · {fmtInt(Number(fav.protein))}&nbsp;g prot.
+                          {i === 0 ? 'habitual' : 'alternativa'}, {fmtKcal(fav.kcal)}&nbsp;kcal, {fmtInt(Number(fav.protein))}&nbsp;g prot.
                         </span>
                       </span>
                       {i > 0 && (

@@ -124,7 +124,7 @@ export default function MenuSheet() {
       })
       emitDataChanged()
       sheet.close()
-      toast(`Registado · ${dish.name} · ${fmtKcal(dish.kcal)} kcal${isNow ? '' : ` · ${whenLabel(when, today)}`}`, [
+      toast(`Registado: ${dish.name}, ${fmtKcal(dish.kcal)} kcal${isNow ? '' : `, ${whenLabel(when, today)}`}`, [
         {
           label: 'Anular',
           run: async () => {
@@ -257,7 +257,7 @@ export default function MenuSheet() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-[1.0625rem] leading-snug font-semibold">
                       {d.name}
-                      {d.price != null && <span className="font-normal text-dim"> · {euros(d.price)}</span>}
+                      {d.price != null && <span className="font-normal text-dim">, {euros(d.price)}</span>}
                     </p>
                     {d.description && <p className="text-[0.875rem] text-dim">{d.description}</p>}
                     <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 pt-1">
@@ -272,9 +272,9 @@ export default function MenuSheet() {
                       {fmt1(d.proteinPer100)} g de proteína por 100 kcal
                       {d.kcalAfter != null &&
                         (d.fits ? (
-                          <> · ficam {fmtKcal(d.kcalAfter)} kcal</>
+                          <>, ficam {fmtKcal(d.kcalAfter)} kcal</>
                         ) : (
-                          <span className="text-attn"> · passa {fmtKcal(-d.kcalAfter)} kcal</span>
+                          <span className="text-attn">, passa {fmtKcal(-d.kcalAfter)} kcal</span>
                         ))}
                     </p>
                   </div>

@@ -17,5 +17,5 @@ export function foodExtrasText(food: Food, grams = 100): string {
   ] as const) {
     if (value != null) parts.push(`${label} ${grams1(value)} g`)
   }
-  return parts.join(' · ')
+  return parts.join(', ')
 }

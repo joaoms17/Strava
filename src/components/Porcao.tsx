@@ -76,7 +76,7 @@ export function ShareChooser({
   return (
     <div className="space-y-2 rounded-2xl border border-line p-3">
       <p className="text-[0.9375rem]">
-        Partilhar com {other} · <span className="text-dim">como comeram?</span>
+        Partilhar com {other}, <span className="text-dim">como comeram?</span>
       </p>
       {scope && <div className="flex flex-wrap gap-2">{scope}</div>}
       <BusyButton

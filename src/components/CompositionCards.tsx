@@ -116,7 +116,7 @@ export default function CompositionCards({ rows, scale }: { rows: BodyMeasuremen
       <div className="grid grid-cols-2 gap-3">
         <div>
           <p className="num text-[2.125rem] leading-none font-extrabold text-body">{fmt1(last.c.shown.fatKg)} kg</p>
-          <p className="text-[0.875rem] text-dim">gordura · cerca de {fmt1(last.c.pct)}&nbsp;% {/* B11: a mesma casa decimal do gráfico da %G */}</p>
+          <p className="text-[0.875rem] text-dim">gordura, cerca de {fmt1(last.c.pct)}&nbsp;% {/* B11: a mesma casa decimal do gráfico da %G */}</p>
         </div>
         <div>
           <p className="num text-[2.125rem] leading-none font-extrabold">{fmt1(last.c.shown.leanKg)} kg</p>
@@ -131,7 +131,7 @@ export default function CompositionCards({ rows, scale }: { rows: BodyMeasuremen
       )}
       {change && firstOne ? (
         <p className="text-[0.9375rem]">
-          Desde {fmtDayMonth(firstOne.m.date)}: {merged ?? changeSentence(change)} ·{' '}
+          Desde {fmtDayMonth(firstOne.m.date)}: {merged ?? changeSentence(change)} ,{' '}
           <span className={change.confirmed ? '' : 'text-dim'}>{confirmationSentence(change)}</span>
         </p>
       ) : (
@@ -147,7 +147,7 @@ export default function CompositionCards({ rows, scale }: { rows: BodyMeasuremen
         <p className="text-[0.875rem] text-dim">Nas primeiras semanas perdes água e glicogénio, não músculo.</p>
       )}
       {profile.scale_has_bodyfat && scaleAvg != null && (
-        <p className="text-[0.875rem] text-dim">Balança: cerca de {Math.round(scaleAvg)}&nbsp;% (média) · outra forma de medir, não se mistura.</p>
+        <p className="text-[0.875rem] text-dim">Balança: cerca de {Math.round(scaleAvg)}&nbsp;% (média), outra forma de medir, não se mistura.</p>
       )}
       <button onClick={() => setDetails(!details)} className="flex items-center gap-1 text-[0.875rem] text-dim">
         <Icon name="info" size={18} /> Como é calculado?

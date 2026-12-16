@@ -79,7 +79,7 @@ export default function CalendarioTreino({
     view === 'mes' && cal.bestWeek > 0 ? `melhor semana: ${cal.bestWeek}` : null,
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
   const periodLabel =
     view === 'semana'
       ? isThisWeek
@@ -184,7 +184,7 @@ export default function CalendarioTreino({
       <div className="mt-2 min-h-[44px] rounded-xl bg-surface2/60 px-3 py-2" aria-live="polite">
         {cell ? (
           <p className="text-[0.9375rem]">
-            <span className="text-dim">{fmtDayShort(cell.date)} · </span>
+            <span className="text-dim">{fmtDayShort(cell.date)}, </span>
             {cell.kind ? (
               <span className="font-semibold">{cell.names.length ? cell.names.join(' + ') : KIND_TEXT[cell.kind]}</span>
             ) : (

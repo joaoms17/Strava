@@ -55,7 +55,7 @@ export default function PassosDia({
     steps?.avg != null ? `média ${fmtInt(steps.avg)}` : null,
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 
   return (
     <div className="w-full">

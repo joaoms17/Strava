@@ -38,7 +38,7 @@ export function syncSummary(r: SyncResult): string {
     r.weights ? `${r.weights} ${r.weights === 1 ? 'pesagem' : 'pesagens'}` : null,
     r.nights ? `${r.nights} ${r.nights === 1 ? 'noite de sono' : 'noites de sono'}` : null,
   ].filter(Boolean)
-  const first = parts.length ? `Sincronizado: ${parts.join(' · ')}.` : 'Sincronizado. Nada de novo.'
+  const first = parts.length ? `Sincronizado: ${parts.join(', ')}.` : 'Sincronizado. Nada de novo.'
   if (r.wellnessError) return `${first} Não consegui ler o sono do intervals.icu (${r.wellnessError}).`
   // Sem nenhuma noite nos dias pedidos: ou não dormiu com o relógio, ou a
   // ligação do intervals.icu ao Garmin não traz o bem-estar.
@@ -236,6 +236,6 @@ export function historySummary(t: HistoryTotals): string {
     : t.diasComPeso
       ? 'nenhuma pesagem nova (nesses dias já tinhas pesagem tua)'
       : 'sem pesos (o intervals.icu não tem pesos do teu relógio)'
-  const noites = t.noites ? ` · sono de ${t.noites} ${t.noites === 1 ? 'noite' : 'noites'}` : ''
-  return `${head}: ${treinos}${ja} · ${pesos}${noites}.`
+  const noites = t.noites ? `, sono de ${t.noites} ${t.noites === 1 ? 'noite' : 'noites'}` : ''
+  return `${head}: ${treinos}${ja}, ${pesos}${noites}.`
 }

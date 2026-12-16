@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from './ui/Icon'
 import { useProfile, useReadyProfile } from '../lib/profile'
 import { useToast } from '../lib/toast'
 import { runBusy } from '../lib/busy'
@@ -47,12 +48,12 @@ export default function Ciclo({ today }: { today: string }) {
         <>
           <p className="text-[1.0625rem]">
             Dia {info.dayOfCycle}
-            {options.pill && info.phase === 'pilula' ? ` de ~${info.length}` : ''} ·{' '}
+            {options.pill && info.phase === 'pilula' ? ` de ~${info.length}` : ''} ,{' '}
             {info.overdue ? 'atrasado' : PHASE_LABEL[info.phase]}
             {!info.overdue && (
               <span className="text-dim">
                 {' '}
-                · próximo {info.daysToNext <= 0 ? 'a qualquer momento' : `por volta de ${fmtDayMonth(info.nextStart)}`}
+                , próximo {info.daysToNext <= 0 ? 'a qualquer momento' : `por volta de ${fmtDayMonth(info.nextStart)}`}
               </span>
             )}
           </p>
@@ -111,8 +112,7 @@ export default function Ciclo({ today }: { today: string }) {
           Peso e as Medidas. */}
       <details open={starts.length === 0} className="group border-t border-line/60 pt-1">
         <summary className="flex min-h-11 cursor-pointer items-center text-[0.9375rem] text-dim">
-          Opções{starts.length > 0 ? ' e inícios marcados' : ''} <span className="ml-1 group-open:hidden">›</span>
-          <span className="ml-1 hidden group-open:inline">▾</span>
+          Opções{starts.length > 0 ? ' e inícios marcados' : ''} <Icon name="chevron" size={16} className="ml-1 transition-transform duration-300 group-open:rotate-90" />
         </summary>
       <div className="space-y-2 pt-2">
         <label className="flex min-h-11 items-center justify-between gap-3 text-[0.9375rem]">

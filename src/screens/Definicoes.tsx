@@ -331,7 +331,7 @@ export default function Definicoes() {
     </Section>
   )
   const shortcutSection = (
-    <Section title="Ligações · Atalho do iPhone (Apple Watch)">
+    <Section title="Ligações: Atalho do iPhone (Apple Watch)">
       <AtalhoSaude />
     </Section>
   )
@@ -383,7 +383,7 @@ export default function Definicoes() {
       </Section>
 
       {profile.has_garmin_watch && (
-        <Section title="Ligações · treinos automáticos">
+        <Section title="Ligações: treinos automáticos">
           <IntervalsSettings />
         </Section>
       )}

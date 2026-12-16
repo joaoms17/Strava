@@ -53,14 +53,14 @@ export default function Favoritos() {
   const hasGym = segment === 'treinos' && workoutFavs.some((f) => f.workout?.type === 'strength')
   const context = useKcalContext(today, today, hasGym ? 'strength' : null)
   const workoutKcalText = (favorite: Favorite) => {
-    if (favorite.workout?.type !== 'strength') return favorite.kcal ? ` · +${fmtKcal(favorite.kcal)}` : ''
+    if (favorite.workout?.type !== 'strength') return favorite.kcal ? `, +${fmtKcal(favorite.kcal)}` : ''
     const { kcal } = strengthKcal({
       minutes: favorite.workout.minutes,
       deviceCalories: null,
       pace: context.gymPace,
       weightKg: context.weightKg,
     })
-    return kcal > 0 ? ` · ≈ +${fmtKcal(kcal)}` : ''
+    return kcal > 0 ? `, ≈ +${fmtKcal(kcal)}` : ''
   }
 
   const load = useCallback(async () => {
@@ -115,7 +115,7 @@ export default function Favoritos() {
     }
     setEditing(null)
     emitDataChanged()
-    toast(`Arquivado · ${favorite.name}`, [
+    toast(`Arquivado: ${favorite.name}`, [
       {
         label: 'Anular',
         run: async () => {
@@ -133,7 +133,7 @@ export default function Favoritos() {
       return
     }
     emitDataChanged()
-    toast(`Reposta · ${favorite.name}`)
+    toast(`Reposta: ${favorite.name}`)
   }
 
   return (
@@ -208,7 +208,7 @@ export default function Favoritos() {
                     <div className="space-y-0.5 px-3 pt-2">
                       <p className="line-clamp-2 text-[0.9375rem] leading-snug">{favorite.name}</p>
                       <p className="text-[0.8125rem] text-dim tabular-nums">
-                        {fmtKcal(favorite.kcal)} kcal · {fmtInt(Number(favorite.protein))} g proteína
+                        {fmtKcal(favorite.kcal)} kcal, {fmtInt(Number(favorite.protein))} g proteína
                       </p>
                     </div>
                   </button>
@@ -264,7 +264,7 @@ export default function Favoritos() {
                 <span className="block truncate text-[1rem] font-semibold">{favorite.name}</span>
                 <span className="block text-[0.875rem] text-dim tabular-nums">
                   {favorite.workout?.minutes} min
-                  {favorite.workout?.watts ? ` · ${favorite.workout.watts} W` : ''}
+                  {favorite.workout?.watts ? `, ${favorite.workout.watts} W` : ''}
                   {workoutKcalText(favorite)}
                 </span>
               </span>
@@ -310,7 +310,7 @@ export default function Favoritos() {
                 >
                   <span className="min-w-0 truncate text-[0.9375rem]">{food.name}</span>
                   <span className="shrink-0 text-[0.8125rem] text-dim tabular-nums">
-                    {food.default_portion_g != null && `${fmtInt(Number(food.default_portion_g))} g · `}
+                    {food.default_portion_g != null && `${fmtInt(Number(food.default_portion_g))} g, `}
                     {fmtInt(Number(food.kcal_100g))} kcal/100 g
                   </span>
                 </button>
@@ -450,15 +450,15 @@ function EditFavorite({
           {favorite.items.map((item, i) => (
             <li key={i} className="flex justify-between gap-3 px-3 py-2.5">
               <span className="min-w-0 truncate">
-                {item.name} <span className="text-dim">· {fmtInt(item.grams)} g</span>
+                {item.name} <span className="text-dim">, {fmtInt(item.grams)} g</span>
               </span>
               <span className="shrink-0 text-dim tabular-nums">{fmtInt(item.kcal)} kcal</span>
             </li>
           ))}
         </ul>
         <p className="text-[0.8125rem] text-dim tabular-nums">
-          {fmtKcal(favorite.kcal)} kcal · Proteína {fmtInt(Number(favorite.protein))} g · Hidratos{' '}
-          {fmtInt(Number(favorite.carbs))} g · Gordura {fmtInt(Number(favorite.fat))} g
+          {fmtKcal(favorite.kcal)} kcal, proteína {fmtInt(Number(favorite.protein))} g, hidratos{' '}
+          {fmtInt(Number(favorite.carbs))} g, gordura {fmtInt(Number(favorite.fat))} g
         </p>
       </div>
     </BottomSheet>
@@ -532,8 +532,8 @@ function EditFood({ food, onClose }: { food: Food; onClose: () => void }) {
           />
         </label>
         <p className="text-[0.8125rem] text-dim tabular-nums">
-          Por 100 g: {fmtInt(Number(food.kcal_100g))} kcal · Proteína {fmtInt(Number(food.protein_100g))} g ·
-          Hidratos {fmtInt(Number(food.carbs_100g))} g · Gordura {fmtInt(Number(food.fat_100g))} g
+          Por 100 g: {fmtInt(Number(food.kcal_100g))} kcal, proteína {fmtInt(Number(food.protein_100g))} g,
+          Hidratos {fmtInt(Number(food.carbs_100g))} g, gordura {fmtInt(Number(food.fat_100g))} g
         </p>
         {foodExtrasText(food) && <p className="-mt-2 text-[0.8125rem] text-dim tabular-nums">{foodExtrasText(food)}</p>}
         {food.source === 'off' && <p className="text-[0.75rem] text-dim">Dados: Open Food Facts (ODbL)</p>}

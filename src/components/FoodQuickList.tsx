@@ -90,7 +90,7 @@ export default function FoodQuickList({ slot, onPick }: { slot: Slot; onPick: (f
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[0.9375rem]">{food.name}</span>
                   <span className="block text-[0.8125rem] text-dim tabular-nums">
-                    {fmtInt(grams)} g · {fmtInt((food.kcal_100g * grams) / 100)} kcal · proteína{' '}
+                    {fmtInt(grams)} g, {fmtInt((food.kcal_100g * grams) / 100)} kcal, proteína{' '}
                     {fmtInt((food.protein_100g * grams) / 100)} g
                   </span>
                 </span>

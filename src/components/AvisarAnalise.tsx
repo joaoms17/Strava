@@ -54,13 +54,10 @@ export default function AvisarAnalise({ className = '' }: { className?: string }
   }
 
   return (
-    <p className={`flex flex-wrap items-center gap-x-1 text-[0.875rem] ${className}`}>
+    <p className={`flex flex-wrap items-center gap-x-4 text-[0.875rem] ${className}`}>
       <button onClick={turnOn} disabled={mine} className="min-h-10 text-eat">
         {busyContent(mine, 'A ligar…', 'Avisar-me quando acabar')}
       </button>
-      <span className="text-dim" aria-hidden>
-        ·
-      </span>
       {/* Esconde de vez (como os outros cartões de pessoa nova). */}
       <button onClick={() => void update({ dismissed_hints: [...hints, MEAL_PUSH_HINT] })} className="min-h-10 px-1 text-dim">
         Não, obrigado

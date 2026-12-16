@@ -123,7 +123,7 @@ export default function Avancado() {
           <p className="text-[0.9375rem] tabular-nums">
             Pedidos à IA hoje:{' '}
             {usage.sharedDaily
-              ? `casa ${fmtInt(usage.today.house)} (fotos ${fmtInt(usage.today.housePhotos)}) · tu ${fmtInt(usage.today.mine)} (fotos ${fmtInt(usage.today.minePhotos)})`
+              ? `casa ${fmtInt(usage.today.house)} (fotos ${fmtInt(usage.today.housePhotos)}), tu ${fmtInt(usage.today.mine)} (fotos ${fmtInt(usage.today.minePhotos)})`
               : `${fmtInt(usage.today.mine)} (fotos ${fmtInt(usage.today.minePhotos)})`}
           </p>
         )}
@@ -145,7 +145,7 @@ export default function Avancado() {
               {euros ? '' : 'Este mês: '}
               {Object.entries(costs.byKind)
                 .map(([label, n]) => `${fmtInt(n)} ${kindLabel(label, n)}`)
-                .join(' · ') || 'Nenhuma chamada este mês.'}
+                .join(', ') || 'Nenhuma chamada este mês.'}
             </p>
             {euros && nearMonthlyCap(costs.usd, Number(profile.ai_monthly_cap_eur ?? 10)) && (
               <p className="text-[0.8125rem] text-attn">Estás perto do limite mensal que definiste.</p>
@@ -232,7 +232,7 @@ export default function Avancado() {
 
       <section className="space-y-2 rounded-2xl bg-surface p-4 text-[0.8125rem] text-dim">
         <h2 className="text-[0.9375rem] font-semibold text-ink">Versão</h2>
-        <p>Daily Track · 6 funções no Vercel</p>
+        <p>Daily Track, 6 funções no Vercel</p>
         {/* Ideia 6: com a tabela schema_version, as migrações que faltam (não param a app). */}
         {pendingMigrations.length > 0 && (
           <div className="space-y-1">

@@ -61,7 +61,7 @@ export default function MergedDetail({ ids }: { ids: string[] }) {
         <div>
           <p className="text-[0.9375rem] text-dim">
             {fmtDayShort(session.date)}
-            {session.started_at ? ` · ${timeOf(session.started_at)}${end ? `–${timeOf(end)}` : ''}` : ''}
+            {session.started_at ? `, ${timeOf(session.started_at)}${end ? `–${timeOf(end)}` : ''}` : ''}
           </p>
           <p className="text-[0.875rem] text-dim">
             {parts.length} partes juntas: o relógio dividiu o treino (parou e recomeçou).
@@ -96,7 +96,7 @@ export default function MergedDetail({ ids }: { ids: string[] }) {
                       p.avg_hr != null ? `${p.avg_hr} bpm` : null,
                     ]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', ')}
                   </span>
                   <span className="num shrink-0 text-[1.125rem] text-burn">+{fmtKcal(p.kcal_est ?? 0)}</span>
                   <Icon name="chevron" size={18} className="shrink-0 text-dim" />

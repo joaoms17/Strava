@@ -143,29 +143,29 @@ export default function ProjecaoSheet() {
           <p>Comes {fmtInt(b.intake)} kcal/dia ({b.countedDays} dias completos)</p>
           {b.weekday != null && b.weekend != null && (
             <p className="text-dim">
-              durante a semana {fmtInt(b.weekday)} · ao fim de semana {fmtInt(b.weekend)}
+              durante a semana {fmtInt(b.weekday)}, ao fim de semana {fmtInt(b.weekend)}
             </p>
           )}
           <p>
             Gasto {exp && exp.state.kind !== 'medido' ? `(${measuredStateLabel(exp.state)}) ` : 'medido '}
             {fmtInt(b.tdee)} kcal/dia
-            {exp && !exp.learning && capLabel(exp.flags) ? ` · ${capLabel(exp.flags)}` : ''}
+            {exp && !exp.learning && capLabel(exp.flags) ? `, ${capLabel(exp.flags)}` : ''}
           </p>
           {gastoNote && <p className="text-[0.8125rem] text-dim">{gastoNote}</p>}
           <p className="text-dim">
-            pelas contas {perWeek(b.energyKgDay)} · pelo peso médio {perWeek(b.observedKgDay)}
+            pelas contas {perWeek(b.energyKgDay)}, pelo peso médio {perWeek(b.observedKgDay)}
           </p>
           {/* B11: é o fim da reta das 4 semanas, não o peso médio de 7 dias do Corpo. */}
           <p>Peso hoje pela reta das 4 semanas {fmt1(b.currentKg)} kg</p>
           {b.waistCm != null && b.waistDate && (
             <p>
               Cintura {fmt1(b.waistCm)} cm a {fmtDayMon(b.waistDate, today)}
-              {targetWaistCm != null ? ` · alvo ${targetWaistCm} cm` : ''}
+              {targetWaistCm != null ? `, alvo ${targetWaistCm} cm` : ''}
             </p>
           )}
           <p>
             Treinos {fmt1(b.workoutsPerWeek)}/semana
-            {b.workoutKcal != null ? ` · ${fmtInt(b.workoutKcal)} kcal cada` : ''}
+            {b.workoutKcal != null ? `, ${fmtInt(b.workoutKcal)} kcal cada` : ''}
           </p>
         </div>
         <p className="text-[0.8125rem] text-dim">
