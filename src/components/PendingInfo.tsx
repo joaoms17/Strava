@@ -90,7 +90,7 @@ export default function PendingInfo({ workouts, today }: { workouts: Workout[]; 
           <p className="text-[1rem]">
             <span className="font-semibold">
               {workoutTitle(w)} de {w.date === today ? 'hoje' : fmtDayShort(w.date)}
-              {w.started_at ? `, ${timeOf(w.started_at)}` : ''} · {w.minutes} min
+              {w.started_at ? `, ${timeOf(w.started_at)}` : ''}, {w.minutes} min
             </span>
             : faltam {missingInfo(w).join(' e ')}.
           </p>

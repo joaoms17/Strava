@@ -36,7 +36,7 @@ export default function FatScale({ pct, sex }: { pct: number; sex: string | null
       </div>
       <p className="text-[0.9375rem]">
         <span className="font-semibold">{label}</span>
-        <span className="text-dim"> · cerca de {Math.round(pct)} % ({sex === 'f' ? 'escala de mulher' : 'escala de homem'})</span>
+        <span className="text-dim">, cerca de {Math.round(pct)} % ({sex === 'f' ? 'escala de mulher' : 'escala de homem'})</span>
       </p>
     </div>
   )

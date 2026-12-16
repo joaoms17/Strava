@@ -67,7 +67,7 @@ export default function RepeatSheet() {
     // hora habitual da refeição: às 21:30 ficava às 20:00).
     const isNow = when.slot === 'agora'
     void runBusy('A registar…', () =>
-      repeatMeal(mealId, api.date ?? null, `Repetido · ${label}`, toast, api.slot ?? slotOf(new Date()), isNow),
+      repeatMeal(mealId, api.date ?? null, `Repetido: ${label}`, toast, api.slot ?? slotOf(new Date()), isNow),
     )
   }
 

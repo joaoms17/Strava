@@ -99,7 +99,7 @@ export default function ReviewSheet() {
       emitDataChanged()
       const mealId = meal.id
       const day = meal.date
-      toast(`Porção ${portionLabel(factor)} · ${fmtKcal(Number(changed.kcal))} kcal`, [
+      toast(`Porção ${portionLabel(factor)}, ${fmtKcal(Number(changed.kcal))} kcal`, [
         {
           label: 'Anular',
           run: async () => {
@@ -170,14 +170,14 @@ export default function ReviewSheet() {
   const portionLabelText = from
     ? 'A tua porção'
     : order === 2
-      ? 'Pedido para 2 · ½ se foi a meias'
+      ? 'Pedido para 2, ½ se foi a meias'
       : order
-        ? `Pedido para ${order} · a tua porção`
+        ? `Pedido para ${order}, a tua porção`
         : 'Porção'
-  const when = `${SLOT_LABEL[meal.slot ?? slotOf(new Date(meal.logged_at))]} · ${timeOf(meal.logged_at)}`
+  const when = `${SLOT_LABEL[meal.slot ?? slotOf(new Date(meal.logged_at))]}, ${timeOf(meal.logged_at)}`
   const portions = (
     <div className="space-y-1.5">
-      <p className="text-[0.8125rem] text-dim">{portionLabelText} · toca e fica confirmada</p>
+      <p className="text-[0.8125rem] text-dim">{portionLabelText}, toca e fica confirmada</p>
       <div
         className={`grid gap-2 ${row.length > 4 ? 'grid-cols-5' : 'grid-cols-4'}`}
         role="group"
@@ -235,7 +235,7 @@ export default function ReviewSheet() {
         {from && (
           <>
             <p className="text-[0.9375rem] text-dim">
-              {when} · <span className="text-ink">{meal.note}</span>
+              {when}, <span className="text-ink">{meal.note}</span>
             </p>
             {!correcting && portions}
           </>
@@ -251,7 +251,7 @@ export default function ReviewSheet() {
           {meal.items.map((item, i) => (
             <li key={i} className="flex justify-between gap-3 px-3 py-2.5 text-[0.9375rem]">
               <span className="min-w-0">
-                {item.name} <span className="text-dim tabular-nums">· {fmtInt(item.grams)} g</span>
+                {item.name} <span className="text-dim tabular-nums">, {fmtInt(item.grams)} g</span>
                 {item.confidence === 'baixa' && <span className="ml-1 text-[0.8125rem] text-attn">confirma a porção</span>}
               </span>
               <span className="shrink-0 text-dim tabular-nums">{fmtInt(item.kcal)}</span>

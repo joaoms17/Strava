@@ -205,9 +205,9 @@ export default function WorkoutDetail({ id }: { id: string }) {
         <div>
           <p className="text-[0.9375rem] text-dim">
             {fmtDayShort(w.date)}
-            {startGuessed(w) ? '' : ` · ${timeOf(at)}`} ·{' '}
+            {startGuessed(w) ? '' : `, ${timeOf(at)}`} ,{' '}
             {w.favorite_id ? 'teu treino' : (SOURCE_LABEL[w.source] ?? w.source)}
-            {(w.merged_from?.length ?? 0) > 0 ? ' · com print' : ''}
+            {(w.merged_from?.length ?? 0) > 0 ? ', com print' : ''}
           </p>
           <p className="num text-[2.5rem] leading-tight text-burn">
             {w.kcal_estimated ? '≈ ' : ''}+{fmtKcal(w.kcal_est ?? 0)} <span className="text-[1.25rem] text-dim">kcal do treino</span>
@@ -361,7 +361,7 @@ export default function WorkoutDetail({ id }: { id: string }) {
                   w.aerobic_te != null ? `efeito aeróbio ${w.aerobic_te}` : null,
                 ]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(', ')}
               </p>
             )}
 

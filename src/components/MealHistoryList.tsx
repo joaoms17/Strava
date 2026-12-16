@@ -83,7 +83,7 @@ export default function MealHistoryList({
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-[0.9375rem]">{mealName(meal)}</span>
           <span className="block text-[0.8125rem] text-dim">
-            {extra ?? `${SLOT_LABEL[mealSlot(meal)]} · ${timeOf(meal.logged_at)}`}
+            {extra ?? `${SLOT_LABEL[mealSlot(meal)]}, ${timeOf(meal.logged_at)}`}
           </span>
         </span>
         <span className="shrink-0 text-right text-[0.875rem] tabular-nums">
@@ -122,7 +122,7 @@ export default function MealHistoryList({
               <h3 className="label">As que mais repetes</h3>
               <div className="-mx-2 divide-y divide-line/60">
                 {frequent.map(({ meal, count }) =>
-                  row(meal, `${count} vezes · última ${dayLabel(meal.date, today).toLowerCase()}`),
+                  row(meal, `${count} vezes, última ${dayLabel(meal.date, today).toLowerCase()}`),
                 )}
               </div>
             </div>

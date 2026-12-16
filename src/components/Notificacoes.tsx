@@ -21,7 +21,7 @@ const KINDS: { kind: PushKind; label: string; help: string }[] = [
   {
     kind: 'refeicao',
     label: 'Refeição analisada',
-    help: 'Quando a IA acaba de ler a foto: «Almoço analisado · 640 kcal». Toca para ver ou corrigir.',
+    help: 'Quando a IA acaba de ler a foto: «Almoço analisado, 640 kcal». Toca para ver ou corrigir.',
   },
   {
     kind: 'jantar',

@@ -392,11 +392,11 @@ export default function MedidasSheet() {
               </div>
               <p className="text-[0.9375rem]">
                 Cintura {fmt1(Number(saved.waist_cm))} cm
-                {savedTarget != null && <> · alvo cerca de {Math.round(savedTarget)} cm</>}
+                {savedTarget != null && <>, alvo cerca de {Math.round(savedTarget)} cm</>}
               </p>
               {change && previous ? (
                 <p className="text-[0.9375rem]">
-                  Desde {fmtDayMonth(previous.date)}: {changeSentence(change)} · {confirmationSentence(change)}
+                  Desde {fmtDayMonth(previous.date)}: {changeSentence(change)}, {confirmationSentence(change)}
                 </p>
               ) : previous && !sameSiteBefore ? (
                 <p className="text-[0.9375rem] text-dim">
@@ -474,7 +474,7 @@ export default function MedidasSheet() {
 
   return (
     <BottomSheet
-      title={editId ? `Medidas · ${fmtDayMonth(date)}` : 'Medidas'}
+      title={editId ? `Medidas: ${fmtDayMonth(date)}` : 'Medidas'}
       onClose={sheet.close}
       footer={
         neckAsk && neckCheck?.outlier ? (
@@ -611,13 +611,13 @@ export default function MedidasSheet() {
 
         {liveComposition && (
           <p className="rounded-xl bg-surface2 px-3 py-2 text-[0.9375rem]">
-            Gordura {fmt1(liveComposition.shown.fatKg)}&nbsp;kg (cerca de {liveComposition.shown.pct}&nbsp;%) · Massa magra{' '}
+            Gordura {fmt1(liveComposition.shown.fatKg)}&nbsp;kg (cerca de {liveComposition.shown.pct}&nbsp;%), massa magra{' '}
             {fmt1(liveComposition.shown.leanKg)}&nbsp;kg
           </p>
         )}
 
-        <button onClick={() => setShowOptional(!showOptional)} className="min-h-11 text-[0.9375rem] text-dim">
-          Opcionais: {needsHips ? 'peito, braço, coxa, gémeo' : 'peito, anca, braço, coxa, gémeo'} {showOptional ? '▾' : '›'}
+        <button onClick={() => setShowOptional(!showOptional)} aria-expanded={showOptional} className="min-h-11 text-[0.9375rem] text-dim">
+          Opcionais: {needsHips ? 'peito, braço, coxa, gémeo' : 'peito, anca, braço, coxa, gémeo'} <Icon name="chevron" size={16} className={`ml-1 inline-block align-[-2px] transition-transform duration-300 ${showOptional ? 'rotate-90' : ''}`} />
         </button>
         {showOptional && OPTIONAL.map((z) => zoneInput(z, false))}
 

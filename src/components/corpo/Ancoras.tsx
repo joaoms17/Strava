@@ -134,7 +134,7 @@ export default function Ancoras({
               >
                 {PERIODS.map((p) => (
                   <option key={p} value={p}>
-                    {p === 'Tudo' ? 'Tudo (desde o início)' : `${p} · ${PERIOD_LABEL[p]}`}
+                    {p === 'Tudo' ? 'Tudo (desde o início)' : `${p}, ${PERIOD_LABEL[p]}`}
                   </option>
                 ))}
               </select>

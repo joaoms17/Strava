@@ -87,7 +87,7 @@ export default function BikeHrChart({ workouts }: { workouts: Workout[] }) {
                         `FC ${p.avg_hr}`,
                       ]
                         .filter(Boolean)
-                        .join(' · ')}
+                        .join(', ')}
                     </p>
                   </div>
                 )

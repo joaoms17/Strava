@@ -35,7 +35,7 @@ export default function SemanaASemana({ data, today, waterDay }: { data: Balanco
     const firstIdx = all.findIndex((w) => w.deficit != null || w.kg != null)
     const weeks = firstIdx < 0 ? [] : all.slice(firstIdx)
     const best = bestDeficitWeek(weeks)
-    const marks: Mark[] = best ? [{ id: 'melhor', date: best.monday, value: best.deficit!, label: `${fmtInt(best.deficit!)} · melhor semana`, priority: 3, prefer: 'above' }] : []
+    const marks: Mark[] = best ? [{ id: 'melhor', date: best.monday, value: best.deficit!, label: `${fmtInt(best.deficit!)}, melhor semana`, priority: 3, prefer: 'above' }] : []
     const kgs = weeks.filter((w) => w.kg != null).map((w) => w.kg!)
     const defs = weeks.filter((w) => w.deficit != null).map((w) => w.deficit!)
     const kgScale = niceScale(Math.min(...kgs), Math.max(...kgs), 3, 2)

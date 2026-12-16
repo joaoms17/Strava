@@ -70,7 +70,7 @@ export default function CinturaChart({ rows, from, today, week = false }: { rows
               <span className="text-[1.0625rem] font-semibold">{'\u00a0'}cm</span>
             </p>
             <p className="min-w-0 text-[0.875rem] leading-snug text-dim">
-              agora{model.targetCm != null && <> · alvo ~{model.targetCm}&nbsp;cm (a cintura da tua %G alvo)</>}
+              agora{model.targetCm != null && <>, alvo ~{model.targetCm}&nbsp;cm (a cintura da tua %G alvo)</>}
             </p>
           </div>
         </>

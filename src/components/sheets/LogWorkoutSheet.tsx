@@ -119,8 +119,8 @@ export default function LogWorkoutSheet() {
       <div className="space-y-3 pb-2">
         <p className="text-[0.9375rem] text-dim">{kind}</p>
         <p className="num text-[1.875rem] leading-tight">
-          {w.minutes} min{w.watts ? ` · ${w.watts} W` : ''}
-          {kcal > 0 && <span className="text-burn"> · +{fmtKcal(kcal)}</span>}
+          {w.minutes} min{w.watts ? `, ${w.watts} W` : ''}
+          {kcal > 0 && <span className="text-burn">, +{fmtKcal(kcal)}</span>}
         </p>
         {date && date !== today && <p className="text-[0.9375rem] text-dim">Em {fmtDayShort(date)}</p>}
         <button

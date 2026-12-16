@@ -67,7 +67,7 @@ export async function logFavorite(
     })
     settleKey(target)
     emitDataChanged()
-    showRegistered(meal, `Registado · ${favorite.name}${whenText ? ` · ${whenText}` : ''}`, toast)
+    showRegistered(meal, `Registado: ${favorite.name}${whenText ? `, ${whenText}` : ''}`, toast)
     return true
   } catch (err) {
     toast(errorText(err))
@@ -95,7 +95,7 @@ function showRegistered(meal: Meal, text: string, toast: ShowToast) {
             factor,
           })
           emitDataChanged()
-          showRegistered(updated, `Porção ${label} · ${fmtKcal(Number(updated.kcal))} kcal`, toast)
+          showRegistered(updated, `Porção ${label}, ${fmtKcal(Number(updated.kcal))} kcal`, toast)
         } catch (err) {
           toast(errorText(err))
         }

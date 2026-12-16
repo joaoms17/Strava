@@ -84,14 +84,14 @@ export default function TypedLabelForm({
       <div className="grid grid-cols-2 gap-2">
         {field('kcal', 'Kcal', { decimal: true })}
         {field('protein', 'Proteína (g)', { decimal: true })}
-        {field('carbs', 'Hidratos (g) · opcional', { decimal: true })}
-        {field('fat', 'Gordura (g) · opcional', { decimal: true })}
+        {field('carbs', 'Hidratos (g), opcional', { decimal: true })}
+        {field('fat', 'Gordura (g), opcional', { decimal: true })}
       </div>
       {field('grams', 'Quanto comeste (g)', { decimal: true })}
       {problem && <p className="text-[0.9375rem] text-attn">{problem}</p>}
       {label && grams != null && (
         <p className="text-[0.9375rem] text-dim tabular-nums">
-          {fmtInt((label.kcal_100g * grams) / 100)} kcal ·{' '}
+          {fmtInt((label.kcal_100g * grams) / 100)} kcal ,{' '}
           <span className="text-protein">Proteína {fmtInt((label.protein_100g * grams) / 100)} g</span>
         </p>
       )}

@@ -83,7 +83,7 @@ export default function DietTab({ favorites, photos }: { favorites: Favorite[]; 
               <div className="min-w-0">
                 <h3 className="truncate text-[1.0625rem] font-semibold">{diet.name}</h3>
                 <p className="text-[0.8125rem] text-dim tabular-nums">
-                  {fmtKcal(totals.kcal)} kcal · {fmtInt(totals.protein)} g proteína · plano {fmtKcal(profile.base_kcal)} kcal
+                  {fmtKcal(totals.kcal)} kcal, {fmtInt(totals.protein)} g proteína, plano {fmtKcal(profile.base_kcal)} kcal
                 </p>
               </div>
               {diet.active && (
@@ -102,7 +102,7 @@ export default function DietTab({ favorites, photos }: { favorites: Favorite[]; 
                       <span className="block text-[0.75rem] text-dim uppercase tracking-[0.06em]">{SLOT_LABEL[slot]}</span>
                       <span className="block truncate text-[0.9375rem]">
                         {fav.name}
-                        {options.length > 1 && <span className="text-dim"> · ou mais {options.length - 1}</span>}
+                        {options.length > 1 && <span className="text-dim">, ou mais {options.length - 1}</span>}
                       </span>
                     </span>
                     <span className="shrink-0 text-[0.8125rem] text-dim tabular-nums">{fmtKcal(fav.kcal)}</span>

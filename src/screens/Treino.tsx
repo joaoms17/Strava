@@ -345,7 +345,7 @@ export default function Treino() {
                       w.parts.length > 1 ? `${w.parts.length} partes juntas` : null,
                     ]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', ')}
                   </span>
                 </span>
                 {/* «≈» numa estimativa (ex.: o ginásio sem calorias do relógio, ao teu ritmo). */}

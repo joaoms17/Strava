@@ -122,7 +122,7 @@ export async function sameDaySession(draft: {
 // « · +210 kcal do treino» (« · ≈ +122 …» numa estimativa) para os avisos.
 export function kcalOfWorkout(w: Pick<Workout, 'kcal_est' | 'kcal_estimated'>): string {
   const kcal = w.kcal_est ?? 0
-  return kcal > 0 ? ` · ${w.kcal_estimated ? '≈ ' : ''}+${fmtKcal(kcal)} kcal do treino` : ''
+  return kcal > 0 ? `, ${w.kcal_estimated ? '≈ ' : ''}+${fmtKcal(kcal)} kcal do treino` : ''
 }
 
 function timeOfStart(w: Workout): string {

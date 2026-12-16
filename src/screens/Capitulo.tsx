@@ -117,7 +117,7 @@ export default function Capitulo({ onOpenTimeline }: { onOpenTimeline?: () => vo
           {block?.status === 'active' && (
             <p className="text-xs text-dim">
               {done} de {sessions.length} sessões feitas
-              {nextPlanned && ` · próxima a ${nextPlanned.split('-').reverse().slice(0, 2).join('/')}`}
+              {nextPlanned && `, próxima a ${nextPlanned.split('-').reverse().slice(0, 2).join('/')}`}
             </p>
           )}
         </section>

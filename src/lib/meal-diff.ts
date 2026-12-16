@@ -16,7 +16,7 @@ export function diffText(before: MealItem[], after: MealItem[]): string {
   const delta = total(after) - total(before)
   const kcal =
     Math.abs(delta) < 5 ? 'as mesmas kcal' : delta < 0 ? `menos ${fmtKcal(-delta)} kcal` : `mais ${fmtKcal(delta)} kcal`
-  return [...parts.slice(0, 2), kcal].join(' · ')
+  return [...parts.slice(0, 2), kcal].join(', ')
 }
 
 // Gramas escritas à mão num item: kcal e macros escalam na mesma proporção

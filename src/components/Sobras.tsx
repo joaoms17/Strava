@@ -41,7 +41,7 @@ function announce(
   const text =
     result.outcome === 'tudo'
       ? 'Comeste tudo: os números ficam como estavam.'
-      : `Descontei o que sobrou · ${diffText(result.previous.items, result.meal.items)}`
+      : `Descontei o que sobrou, ${diffText(result.previous.items, result.meal.items)}`
   toast(text, [
     {
       label: 'Anular',

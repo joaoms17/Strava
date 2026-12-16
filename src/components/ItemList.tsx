@@ -77,7 +77,7 @@ export default function ItemList({
                       }}
                       className="h-9 w-20 rounded-lg border border-eat bg-bg px-2 text-[1.0625rem] text-ink focus:outline-none"
                     />
-                    {editing.field === 'kcal' ? `kcal · ${fmtInt(item.grams)} g` : `g · ${fmtInt(item.kcal)} kcal`}
+                    {editing.field === 'kcal' ? `kcal, ${fmtInt(item.grams)} g` : `g, ${fmtInt(item.kcal)} kcal`}
                   </label>
                 ) : (
                   <>
@@ -87,7 +87,7 @@ export default function ItemList({
                           {fmtInt(item.grams)} g
                         </button>
                       ) : (
-                        <span>{fmtInt(item.grams)} g ·</span>
+                        <span>{fmtInt(item.grams)} g,</span>
                       ))}
                     {editable && item.kcal > 0 ? (
                       <button onClick={() => startEdit('kcal')} className={`${box} min-h-11 min-w-11`} aria-label={`Escrever as kcal de ${item.name}`}>

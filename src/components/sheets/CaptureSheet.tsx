@@ -60,6 +60,7 @@ export default function CaptureSheet() {
   const toast = useToast()
   const [location, navigate] = useLocation()
   const [now] = useState(() => new Date())
+  const [more, setMore] = useState(false)
   const today = nutritionalDay(now, profile.nutrition_day_cutoff_hour)
   const viewing = /^\/hoje\/(\d{4}-\d{2}-\d{2})$/.exec(location)?.[1]
   const [when, setWhen] = useState<When>(() =>
@@ -246,13 +247,13 @@ export default function CaptureSheet() {
       sent.current = true
       await saveCaptureDraft(null)
       sheet.close()
-      if (!isNow) toast(`A analisar · ${label}`, seeDay())
+      if (!isNow) toast(`A analisar: ${label}`, seeDay())
       // «Agora» com uma foto antiga: vai para o dia da foto, e diz-se.
       else if (takenAt && otherPhotoDay) {
         const day = nutritionalDay(new Date(takenAt), profile.nutrition_day_cutoff_hour)
         const shown = viewing ?? today
         toast(
-          `A analisar · ${dayLabel(day, today).toLowerCase()}, à hora da foto`,
+          `A analisar: ${dayLabel(day, today).toLowerCase()}, à hora da foto`,
           day === shown ? [] : [{ label: 'Ver', run: () => navigate(day === today ? '/hoje' : `/hoje/${day}`) }],
         )
       }
@@ -312,9 +313,9 @@ export default function CaptureSheet() {
             {busy ? (
               <BusyLabel text="A guardar…" />
             ) : otherPhotoDay ? (
-              <>Registar · {dayLabel(photoDay, today).toLowerCase()} (hora da foto)</>
+              <>Registar, {dayLabel(photoDay, today).toLowerCase()} (hora da foto)</>
             ) : (
-              <>Registar · {isNow ? 'agora' : label}</>
+              <>Registar, {isNow ? 'agora' : label}</>
             )}
           </button>
         ) : undefined
@@ -533,7 +534,7 @@ export default function CaptureSheet() {
             className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-line px-3 text-left"
           >
             <Icon name="plus" size={20} className="shrink-0 text-eat" />
-            <span className="min-w-0 flex-1 text-[0.9375rem]">Alimento · os teus mais usados</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem]">Alimento, os teus mais usados</span>
             <Icon name="chevron" size={18} className="shrink-0 text-dim" />
           </button>
           <button
@@ -546,24 +547,38 @@ export default function CaptureSheet() {
           </button>
         </section>
 
-        {/* As formas pouco usadas numa linha de ícones (código de barras e menu). */}
-        <div className="grid grid-cols-3 gap-2">
-          {(
-            [
-              ['barcode', 'Código de barras', () => open('barras', { ler: '1' })],
-              ['menu', 'Menu', () => open('menu')],
-              ['star', 'Nova favorita', () => sheet.open('nova-favorita')],
-            ] as const
-          ).map(([icon, text, run]) => (
-            <button
-              key={icon}
-              onClick={run}
-              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-line px-1 text-[0.8125rem] text-dim"
-            >
-              <Icon name={icon} size={20} className="text-ink" />
-              {text}
-            </button>
-          ))}
+        {/* Lei de Hick: as formas pouco usadas (código de barras, menu, nova
+            favorita) ficam fechadas atrás de «Mais formas» e abrem no próprio
+            sítio; a seta roda para baixo. */}
+        <div className="rounded-xl border border-line">
+          <button
+            onClick={() => setMore(!more)}
+            aria-expanded={more}
+            className="flex min-h-12 w-full items-center gap-3 px-3 text-left text-[0.9375rem] text-dim"
+          >
+            <span className="min-w-0 flex-1">Mais formas de registar</span>
+            <Icon name="chevron" size={18} className={`shrink-0 transition-transform duration-300 ${more ? 'rotate-90' : ''}`} />
+          </button>
+          <div className={`reveal ${more ? 'reveal-open' : ''}`} inert={!more}>
+            <div className="overflow-hidden">
+              {(
+                [
+                  ['barcode', 'Código de barras', () => open('barras', { ler: '1' })],
+                  ['menu', 'Fotografar um menu', () => open('menu')],
+                  ['star', 'Nova favorita', () => sheet.open('nova-favorita')],
+                ] as const
+              ).map(([icon, text, run]) => (
+                <button
+                  key={icon}
+                  onClick={run}
+                  className="flex min-h-12 w-full items-center gap-3 border-t border-line px-3 text-left text-[0.9375rem]"
+                >
+                  <Icon name={icon} size={20} className="shrink-0 text-eat" />
+                  {text}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-3 gap-2">

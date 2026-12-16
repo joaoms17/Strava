@@ -61,7 +61,7 @@ export default function PeopleSettings() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[0.9375rem]">
                     {account.name}
-                    {current && <span className="text-dim"> · agora</span>}
+                    {current && <span className="text-dim">, agora</span>}
                   </span>
                   <span className="block truncate text-[0.8125rem] text-dim">{account.email}</span>
                 </span>

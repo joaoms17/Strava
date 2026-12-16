@@ -141,7 +141,7 @@ export default function IntervalsSettings() {
               run('ligar', async () => {
                 const r = await postApi<{ athlete: string | null }>('/api/workout/connect', { api_key: key.trim() })
                 setKey('')
-                return `Ligado${r.athlete ? ` · ${r.athlete}` : ''}. Toca em «Importar últimos 30 dias».`
+                return `Ligado${r.athlete ? `, ${r.athlete}` : ''}. Toca em «Importar últimos 30 dias».`
               }),
             )
           }
@@ -157,8 +157,8 @@ export default function IntervalsSettings() {
   return (
     <div className="space-y-3 text-[0.9375rem]">
       <p>
-        Ligado{status.athlete ? ` · ${status.athlete}` : ''}
-        {status.last_sync_at ? ` · sincronizado ${syncedAgo(status.last_sync_at, new Date())}` : ''}
+        Ligado{status.athlete ? `, ${status.athlete}` : ''}
+        {status.last_sync_at ? `, sincronizado ${syncedAgo(status.last_sync_at, new Date())}` : ''}
       </p>
       {status.last_error && <p className="text-[0.875rem] text-pain">{status.last_error}</p>}
       {status.wellness_error && (

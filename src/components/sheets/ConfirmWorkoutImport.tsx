@@ -450,7 +450,7 @@ export default function ImportConfirm({ id, target }: { id: string; target: stri
           onClick={save}
           className="min-h-14 w-full rounded-2xl bg-cta font-display text-[1.1875rem] font-bold tracking-[0.06em] text-on-cta uppercase disabled:opacity-40"
         >
-          {merging ? `Juntar à ${workoutTitle(candidate!).toLowerCase()}` : `Guardar${kcal.kcal > 0 ? ` · +${fmtKcal(kcal.kcal)}` : ''}`}
+          {merging ? `Juntar à ${workoutTitle(candidate!).toLowerCase()}` : `Guardar${kcal.kcal > 0 ? `, +${fmtKcal(kcal.kcal)}` : ''}`}
         </BusyButton>
       }
     >
@@ -542,7 +542,7 @@ export default function ImportConfirm({ id, target }: { id: string; target: stri
         {merging && (
           <p className="text-[0.9375rem] text-dim">
             Duração: {candidate!.minutes ?? '?'} min, a do treino que já lá está
-            {candidate!.watts != null ? ` · ${candidate!.watts} W` : ''}.
+            {candidate!.watts != null ? `, ${candidate!.watts} W` : ''}.
           </p>
         )}
         <div className="grid grid-cols-2 gap-3">

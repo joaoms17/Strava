@@ -47,10 +47,10 @@ export default function NoteSheet() {
       sheet.close()
       // «Nota aplicada» só quando os números mudaram mesmo (M1); a analisar,
       // entra na análise (a escrita protegida vê a nota e as etiquetas).
-      if (meal.status === 'a_analisar') toast('Nota guardada · entra na análise')
+      if (meal.status === 'a_analisar') toast('Nota guardada: entra na análise')
       else if (result.corrected) {
         const previous = result.previous
-        toast(`Nota aplicada · ${diffText(previous.items, result.meal.items)}`, [
+        toast(`Nota aplicada: ${diffText(previous.items, result.meal.items)}`, [
           {
             label: 'Anular',
             run: async () => {

@@ -115,7 +115,7 @@ export default function WeighSheet() {
       // B7: anular também refaz o peso médio e o gasto dos dias seguintes.
       recomputeFrom(date, today)
     }
-    const text = `Guardado · ${fmt1(kg)} kg`
+    const text = `Guardado: ${fmt1(kg)} kg`
     toast(text, [{ label: 'Anular', run: undo }])
     sheet.close()
   }
@@ -147,7 +147,7 @@ export default function WeighSheet() {
       )
     emitDataChanged()
     recomputeFrom(date, today)
-    toast(`Pesagem apagada · ${fmt1(gone.kg)} kg`, [
+    toast(`Pesagem apagada: ${fmt1(gone.kg)} kg`, [
       {
         label: 'Anular',
         run: async () => {
@@ -246,7 +246,7 @@ export default function WeighSheet() {
   return (
     <BottomSheet
       // B7: um dia que não é hoje, ontem nem anteontem diz-se no título.
-      title={date < shiftDate(today, -2) ? `Peso · ${fmtDayShort(date)}` : 'Peso'}
+      title={date < shiftDate(today, -2) ? `Peso: ${fmtDayShort(date)}` : 'Peso'}
       onClose={sheet.close}
       footer={
         <button
@@ -298,7 +298,7 @@ export default function WeighSheet() {
         {/* Ideia 15: o peso não mudou? Um toque preenche-o. */}
         {last && !value && (
           <button onClick={() => setValue(fmt1(last.kg))} className="mx-auto block min-h-11 rounded-full border border-line px-4 text-[0.9375rem] text-dim tabular-nums">
-            {last.date === shiftDate(date, -1) ? 'ontem' : 'última'} {fmt1(last.kg)} · usar
+            {last.date === shiftDate(date, -1) ? 'ontem' : 'última'} {fmt1(last.kg)}, usar
           </button>
         )}
 

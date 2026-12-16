@@ -49,7 +49,7 @@ export default function LinhaDoTempo() {
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-sm font-semibold">{chapter.patron}</p>
                 <p className="shrink-0 text-xs text-dim">
-                  {chapter.order_index === 0 ? 'Prólogo' : `Cap. ${chapter.order_index}`} ·{' '}
+                  {chapter.order_index === 0 ? 'Prólogo' : `Cap. ${chapter.order_index}`} ,{' '}
                   {chapter.sport}
                 </p>
               </div>

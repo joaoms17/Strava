@@ -124,11 +124,11 @@ export default function NewFavoriteSheet() {
       await insertFavorite({ id: favId, name: finalName, items, slot, photoPath: path, thumbPath: path && thumbPathOf(path) })
       emitDataChanged()
       if (backToDiet(favId)) {
-        toast(`Guardada nas favoritas · ${finalName}`)
+        toast(`Guardada nas favoritas: ${finalName}`)
         return
       }
       sheet.close()
-      toast(`Guardada nas favoritas · ${finalName}`, [
+      toast(`Guardada nas favoritas: ${finalName}`, [
         {
           label: 'Anular',
           run: async () => {
@@ -183,7 +183,7 @@ export default function NewFavoriteSheet() {
         if (copy) copies.push({ ...copy, userId })
       }
       emitDataChanged()
-      const done = `Guardada nas favoritas · ${finalName}${copies.length ? ` (também para ${copies.map((c) => c.to).join(' e ')})` : ''}`
+      const done = `Guardada nas favoritas: ${finalName}${copies.length ? ` (também para ${copies.map((c) => c.to).join(' e ')})` : ''}`
       if (backToDiet(favId)) {
         toast(done)
         return
@@ -215,11 +215,11 @@ export default function NewFavoriteSheet() {
       const created = await favoriteFromMeal(meal, finalName, mealSlot(meal))
       emitDataChanged()
       if (backToDiet(created.id)) {
-        toast(`Guardada nas favoritas · ${finalName}`)
+        toast(`Guardada nas favoritas: ${finalName}`)
         return
       }
       sheet.close()
-      toast(`Guardada nas favoritas · ${finalName}`, [
+      toast(`Guardada nas favoritas: ${finalName}`, [
         {
           label: 'Anular',
           run: async () => {
@@ -262,7 +262,7 @@ export default function NewFavoriteSheet() {
   } else if (mode === 'receita') {
     footer = recipe ? (
       <BusyButton busy="A guardar…" disabled={!recipe.dosesKnown} onClick={saveRecipe} className={big}>
-        {recipe.dosesKnown ? 'Guardar · 1 dose' : 'Escolhe as doses'}
+        {recipe.dosesKnown ? 'Guardar, 1 dose' : 'Escolhe as doses'}
       </BusyButton>
     ) : (
       <BusyButton busy="A ler a receita…" disabled={!source.trim()} onClick={readRecipe} className={big}>
@@ -358,7 +358,7 @@ export default function NewFavoriteSheet() {
                       <span className="font-semibold">{fmtKcal(totals.kcal)} kcal</span>
                       <span className="text-dim">
                         {' '}
-                        · Proteína {fmtInt(totals.protein)} g · Hidratos {fmtInt(totals.carbs)} g · Gordura{' '}
+                        , proteína {fmtInt(totals.protein)} g, hidratos {fmtInt(totals.carbs)} g, gordura{' '}
                         {fmtInt(totals.fat)} g
                       </span>
                     </p>
@@ -434,7 +434,7 @@ export default function NewFavoriteSheet() {
                       <span className="font-semibold">{fmtKcal(perDose.kcal)} kcal</span>
                       <span className="text-dim">
                         {' '}
-                        · Proteína {fmtInt(perDose.protein)} g · Hidratos {fmtInt(perDose.carbs)} g · Gordura{' '}
+                        , proteína {fmtInt(perDose.protein)} g, hidratos {fmtInt(perDose.carbs)} g, gordura{' '}
                         {fmtInt(perDose.fat)} g
                       </span>
                     </p>

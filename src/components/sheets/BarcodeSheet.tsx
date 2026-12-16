@@ -271,7 +271,7 @@ export default function BarcodeSheet() {
       forgetBasket()
       emitDataChanged()
       sheet.close()
-      toast(items.length === 1 ? `Registado · ${items[0]!.name}` : `Registados ${items.length} produtos`, [
+      toast(items.length === 1 ? `Registado: ${items[0]!.name}` : `Registados ${items.length} produtos`, [
         {
           label: 'Anular',
           run: async () => {
@@ -335,7 +335,7 @@ export default function BarcodeSheet() {
   }
 
   const describe = (m: Target) =>
-    `${SLOT_LABEL[mealSlot(m)]} · ${dayLabel(m.date, today).toLowerCase()} · ${mealName(m)}`
+    `${SLOT_LABEL[mealSlot(m)]}, ${dayLabel(m.date, today).toLowerCase()}, ${mealName(m)}`
   const primary =
     'min-h-14 w-full rounded-2xl bg-eat text-[1.0625rem] font-semibold text-bg disabled:opacity-40'
 
@@ -347,12 +347,12 @@ export default function BarcodeSheet() {
         mealId ? (
           items.length > 0 && target ? (
             <BusyButton busy="A juntar…" onClick={() => addTo(target)} className={primary}>
-              {`Juntar${items.length > 1 ? ` ${items.length}` : ''} · ${fmtInt(kcal)} kcal`}
+              {`Juntar${items.length > 1 ? ` ${items.length}` : ''}, ${fmtInt(kcal)} kcal`}
             </BusyButton>
           ) : undefined
         ) : items.length > 0 && !choosing ? (
           <BusyButton busy="A guardar…" onClick={saveNew} className={primary}>
-            {`Guardar${items.length > 1 ? ` ${items.length} produtos` : ''} · ${fmtInt(kcal)} kcal`}
+            {`Guardar${items.length > 1 ? ` ${items.length} produtos` : ''}, ${fmtInt(kcal)} kcal`}
           </BusyButton>
         ) : undefined
       }
@@ -513,7 +513,7 @@ export default function BarcodeSheet() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[0.9375rem]">{item.name}</p>
                   <p className="text-[0.8125rem] text-dim tabular-nums">
-                    {fmtInt(item.grams)} g · {fmtInt(item.kcal)} kcal · proteína {fmtInt(item.protein)} g
+                    {fmtInt(item.grams)} g, {fmtInt(item.kcal)} kcal, proteína {fmtInt(item.protein)} g
                   </p>
                 </div>
                 <button
@@ -560,9 +560,9 @@ export default function BarcodeSheet() {
               </button>
             </div>
             <p className="text-[0.9375rem] text-dim tabular-nums">
-              {fmtInt((food.kcal_100g * grams) / 100)} kcal ·{' '}
-              <span className="text-protein">Proteína {fmtInt((food.protein_100g * grams) / 100)} g</span> · Hidratos{' '}
-              {fmtInt((food.carbs_100g * grams) / 100)} g · Gordura {fmtInt((food.fat_100g * grams) / 100)} g
+              {fmtInt((food.kcal_100g * grams) / 100)} kcal ,{' '}
+              <span className="text-protein">Proteína {fmtInt((food.protein_100g * grams) / 100)} g</span>, hidratos{' '}
+              {fmtInt((food.carbs_100g * grams) / 100)} g, gordura {fmtInt((food.fat_100g * grams) / 100)} g
             </p>
             {foodExtrasText(food, grams) && (
               <p className="text-[0.8125rem] text-dim tabular-nums">{foodExtrasText(food, grams)}</p>
@@ -618,7 +618,7 @@ export default function BarcodeSheet() {
           <>
             {items.length > 1 && (
               <p className="text-[0.875rem] text-dim tabular-nums">
-                Total: {fmtInt(kcal)} kcal · proteína {fmtInt(protein)} g
+                Total: {fmtInt(kcal)} kcal, proteína {fmtInt(protein)} g
               </p>
             )}
             {!mealId && (
@@ -631,7 +631,7 @@ export default function BarcodeSheet() {
 
         {choosing && (
           <div className="space-y-2">
-            <p className="label">Juntar a qual? · {dayLabel(date, today)}</p>
+            <p className="label">Juntar a qual?, {dayLabel(date, today)}</p>
             {dayMeals.length === 0 ? (
               <p className="text-[0.9375rem] text-dim">Não há refeições registadas neste dia.</p>
             ) : (

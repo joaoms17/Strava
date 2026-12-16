@@ -208,7 +208,7 @@ export default function DizerTreinoSheet() {
             onClick={() => void runBusy('A perceber o treino…', stopAndRead)}
             className={`${primary} flex items-center justify-center gap-3`}
           >
-            <span className="h-3 w-3 animate-pulse rounded-full bg-pain" /> Parar · {mmss(seconds)}
+            <span className="h-3 w-3 animate-pulse rounded-full bg-pain" /> Parar ({mmss(seconds)})
           </button>
         ) : (
           <BusyButton
