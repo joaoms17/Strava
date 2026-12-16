@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import SegmentTrack from '../components/ui/SegmentTrack'
 import { useLocation, useSearch } from 'wouter'
 import { supabase } from '../lib/supabase'
 import { useToast } from '../lib/toast'
@@ -16,7 +17,7 @@ import type { Favorite, Food, Slot } from '../lib/types'
 import ListaCompras from '../components/ListaCompras'
 import Icon from '../components/ui/Icon'
 import BottomSheet from '../components/ui/BottomSheet'
-import { SEGMENT_TRACK, chip, segment as tabStyle } from '../components/ui/Chips'
+import { chip, segment as tabStyle } from '../components/ui/Chips'
 import { useSheet } from '../lib/sheet'
 import { useReadyProfile } from '../lib/profile'
 import { nutritionalDay } from '../lib/day'
@@ -137,7 +138,7 @@ export default function Favoritos() {
 
   return (
     <div className="space-y-4 pt-1">
-      <div className={`grid grid-cols-5 ${SEGMENT_TRACK} text-[0.875rem]`}>
+      <SegmentTrack className="grid grid-cols-5 text-[0.875rem]">
         {(
           [
             ['refeicoes', 'Refeições'],
@@ -156,7 +157,7 @@ export default function Favoritos() {
             {label}
           </button>
         ))}
-      </div>
+      </SegmentTrack>
 
       {segment === 'refeicoes' && (
         <div className="grid grid-cols-2 gap-2">

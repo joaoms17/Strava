@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
+import SegmentTrack from './ui/SegmentTrack'
 import { shiftDate } from '../lib/day'
 import { fmtDayShort } from '../lib/format'
 import { monthBounds, monthName } from '../../api/_lib/rules/mes'
 import { mondayOf } from '../../api/_lib/rules/manutencao'
 import { trainMonth, trainWeek, weeksOnGoal, type TrainCell, type TrainKind, type TrainWorkout } from '../../api/_lib/rules/calendario-treino'
 import { ChartCard, Key, Legend, contrast, useChartColors } from './charts/kit'
-import { SEGMENT_TRACK, segment } from './ui/Chips'
+import { segment } from './ui/Chips'
 
 const LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
 const KIND_TEXT: Record<TrainKind, string> = { pernas: 'pernas', forca: 'força', outro: 'outro treino' }
@@ -99,7 +100,7 @@ export default function CalendarioTreino({
               🔥 {streak} semanas seguidas com {goal} ou mais dias de força
             </p>
           )}
-          <div className={`grid grid-cols-2 ${SEGMENT_TRACK} font-display text-[0.9375rem] font-bold tracking-[0.08em] uppercase`}>
+          <SegmentTrack className="grid grid-cols-2 font-display text-[0.9375rem] font-bold tracking-[0.08em] uppercase">
             {(
               [
                 ['semana', 'Semana'],
@@ -115,7 +116,7 @@ export default function CalendarioTreino({
                 {label}
               </button>
             ))}
-          </div>
+          </SegmentTrack>
           <div className="flex items-center justify-between">
             <button disabled={!canPrev} onClick={() => go(-1)} className="h-11 w-11 text-xl text-dim disabled:opacity-30" aria-label={view === 'semana' ? 'Semana anterior' : 'Mês anterior'}>
               ‹

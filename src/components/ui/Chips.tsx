@@ -23,8 +23,10 @@ export const chip = (active: boolean, tone: ChipTone = 'eat') =>
 // Separadores (a pessoa, Semana/Mês, 1M/3M/Tudo, as Favoritas, Sexo,
 // Aparência…): um fundo rebaixado e o escolhido numa pílula levantada,
 // neutra e visível nos dois temas. Sem cor: não é comer nem o botão principal.
+// A pílula é desenhada pelo SegmentTrack (desliza para o escolhido); o botão
+// só muda a letra e fica por cima dela.
 export const SEGMENT_TRACK = 'rounded-xl bg-surface2 p-1'
-export const segment = (active: boolean) => (active ? 'bg-raised font-semibold text-ink shadow-sm' : 'text-dim')
+export const segment = (active: boolean) => (active ? 'relative font-semibold text-ink' : 'relative text-dim')
 
 // Dia em chips: Hoje · Ontem · Anteontem. Um dia mais antigo (o «sábado»
 // dito na quinta, o print de há 5 dias) aparece num quarto chip, escolhido,

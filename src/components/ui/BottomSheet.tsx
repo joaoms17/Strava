@@ -66,6 +66,14 @@ function useFocusOnOpen(ref: RefObject<HTMLDivElement | null>) {
   }, [ref])
 }
 
+// Puxar a folha para baixo segue o dedo; para cima, estica cada vez menos
+// (efeito elástico) e volta ao largar (docs/ux-regras.md).
+export function sheetDrag(delta: number): number {
+  if (delta >= 0) return delta
+  const up = -delta
+  return -Math.round((up * 0.55) / (1 + up / 240))
+}
+
 // Folha inferior: pega em cima, deslizar para baixo fecha, botão principal
 // fixo no fundo e o teclado nunca tapa o campo nem empurra o título para fora.
 export default function BottomSheet({
@@ -126,7 +134,7 @@ export default function BottomSheet({
         style={{
           // Com o teclado, a folha usa quase toda a área visível (o título fica à vista).
           maxHeight: area ? area.height - (keyboardOpen ? 8 : Math.round(area.height * 0.08)) : '92dvh',
-          transform: drag > 0 ? `translateY(${drag}px)` : undefined,
+          transform: drag !== 0 ? `translateY(${drag}px)` : undefined,
           transition: startY.current == null ? 'transform 180ms ease-out' : undefined,
         }}
       >
@@ -137,7 +145,7 @@ export default function BottomSheet({
           }}
           onTouchMove={(e) => {
             if (startY.current == null) return
-            setDrag(Math.max(0, (e.touches[0]?.clientY ?? 0) - startY.current))
+            setDrag(sheetDrag((e.touches[0]?.clientY ?? 0) - startY.current))
           }}
           onTouchEnd={() => {
             const shouldClose = drag > 90
