@@ -173,7 +173,7 @@ export default function EvolucaoIA({ today }: { today: string }) {
           {!open && (
             <div className="flex items-center justify-between gap-3">
               <button onClick={() => setOpen(true)} aria-expanded={false} className="min-h-11 text-[0.9375rem] font-semibold text-eat">
-                Ler tudo ›
+                Ler tudo
               </button>
               {review!.week_start !== today && (
                 <button disabled={busy} onClick={() => void analyse()} className="min-h-11 text-[0.875rem] text-dim">

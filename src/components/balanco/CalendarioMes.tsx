@@ -71,7 +71,7 @@ export default function CalendarioMes({ data, today, onOpenDay }: { data: Balanc
   return (
     <ChartCard
       interactive
-      kicker={`Dias no alvo · ${monthName(month)}`}
+      kicker={`Dias no alvo em ${monthName(month)}`}
       reading={cal.reading}
       aside={
         <div className="flex items-center justify-between">
@@ -147,7 +147,7 @@ export default function CalendarioMes({ data, today, onOpenDay }: { data: Balanc
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[0.875rem] text-dim">
-                  {fmtDayShort(cell.date)} ·{' '}
+                  {fmtDayShort(cell.date)}:{' '}
                   {cell.result === 'acima_gasto' && <AlertBadge colors={colors} />}
                   <span className={cell.result === 'acima_gasto' ? 'font-semibold text-ink' : undefined}>
                     {cell.result === 'acima_alvo' || cell.result === 'acima_gasto'
@@ -158,14 +158,14 @@ export default function CalendarioMes({ data, today, onOpenDay }: { data: Balanc
                 {cell.kcalIn != null && (
                   <p className="text-[0.9375rem] tabular-nums">
                     Comeste <span className="font-semibold">{fmtInt(cell.kcalIn)} kcal</span>
-                    {cell.kcalTarget != null && <> · alvo {fmtInt(cell.kcalTarget)}</>}
-                    {cell.kcalOut != null && <> · gasto {fmtInt(cell.kcalOut)}</>}
+                    {cell.kcalTarget != null && <>, alvo {fmtInt(cell.kcalTarget)}</>}
+                    {cell.kcalOut != null && <>, gasto {fmtInt(cell.kcalOut)}</>}
                   </p>
                 )}
               </div>
               {cell.result !== 'futuro' && (
                 <button onClick={() => onOpenDay(cell.date)} className="min-h-11 shrink-0 text-[0.9375rem] font-semibold text-eat">
-                  Abrir ›
+                  Abrir
                 </button>
               )}
             </div>

@@ -187,7 +187,7 @@ export default function SemanaChart({
         {selected ? (
           <div className="space-y-1">
             <p className="text-[0.875rem] text-dim">
-              {fmtDayShort(selected.date)} ·{' '}
+              {fmtDayShort(selected.date)}:{' '}
               {selected.result === 'acima_gasto' && <AlertBadge colors={colors} />}
               <span className={selected.result === 'acima_gasto' ? 'font-semibold text-ink' : undefined}>
                 {dayVerdict(selected.result, selected.eaten, selected.plan, selected.out)}
@@ -201,8 +201,8 @@ export default function SemanaChart({
               ) : (
                 'Sem refeições registadas'
               )}
-              {selected.plan != null && <> · alvo {fmtInt(selected.plan)}</>}
-              {selected.out != null && <> · gasto {fmtInt(selected.out)}</>}
+              {selected.plan != null && <>, alvo {fmtInt(selected.plan)}</>}
+              {selected.out != null && <>, gasto {fmtInt(selected.out)}</>}
             </p>
             {selected.missing && (
               <div className="border-t border-line pt-2">
@@ -210,7 +210,7 @@ export default function SemanaChart({
               </div>
             )}
             <button onClick={() => onOpenDay(selected.date)} className="min-h-11 text-[0.9375rem] font-semibold text-eat">
-              Abrir o dia ›
+              Abrir o dia
             </button>
           </div>
         ) : (

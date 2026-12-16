@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import NumeroAnimado from '../ui/NumeroAnimado'
 import { useSheet } from '../../lib/sheet'
 import { useReadyProfile } from '../../lib/profile'
 import { shiftDate } from '../../lib/day'
@@ -91,23 +92,23 @@ export default function Resumo({ data, today }: { data: CorpoData; today: string
         <div className="space-y-1">
           <p className="label">Peso médio</p>
           <p className="text-[4rem] leading-none font-extrabold text-body font-display">
-            {fmt1(last.value)} <span className="text-[1.375rem] font-semibold">kg</span>
+            <NumeroAnimado value={last.value} format={fmt1} /> <span className="text-[1.375rem] font-semibold">kg</span>
           </p>
           {rate != null && <p className="text-[0.9375rem]">{rateText(rate)}</p>}
           {thisWeek && <p className="text-[0.9375rem] text-dim tabular-nums">{thisWeek}{waterNote}</p>}
         </div>
       ) : (
         <div className="space-y-1">
-          <p className="label">Último peso · {when(latest.date)}</p>
+          <p className="label">Último peso, {when(latest.date)}</p>
           <p className="text-[4rem] leading-none font-extrabold text-body font-display">
-            {fmt1(latest.kg)} <span className="text-[1.375rem] font-semibold">kg</span>
+            <NumeroAnimado value={latest.kg} format={fmt1} /> <span className="text-[1.375rem] font-semibold">kg</span>
           </p>
           {diff != null && previous && (
             <p className="text-[0.9375rem] tabular-nums">
               {diff === 0
                 ? `Igual a ${when(previous.date)}`
                 : `${diff < 0 ? '−' : '+'}${fmt1(Math.abs(diff))} kg desde ${when(previous.date)}`}
-              {rate != null && <span className="text-dim"> · {rateText(rate)}</span>}
+              {rate != null && <span className="text-dim">, {rateText(rate)}</span>}
             </p>
           )}
           {thisWeek && (

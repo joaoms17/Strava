@@ -64,9 +64,9 @@ export default function DietToday({
   return (
     <div className="space-y-2 rounded-2xl border border-line p-3" aria-label="Dieta">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="label truncate">Dieta · {diet.name}</p>
+        <p className="label truncate">Dieta: {diet.name}</p>
         <button onClick={() => navigate('/favoritos?separador=dieta')} className="shrink-0 text-[0.8125rem] text-eat">
-          Ver ›
+          Ver
         </button>
       </div>
       {rows.map((d) => {
@@ -78,7 +78,7 @@ export default function DietToday({
             <p key={d.slot} className="flex items-center gap-2 text-[0.875rem] text-dim">
               <Icon name="check" size={16} className="shrink-0 text-eat" />
               <span className="truncate">
-                {SLOT_LABEL[d.slot]} · {eaten ? eaten.name : 'outra refeição'}
+                {SLOT_LABEL[d.slot]}: {eaten ? eaten.name : 'outra refeição'}
               </span>
             </p>
           )
@@ -91,7 +91,7 @@ export default function DietToday({
                 <span className="block text-[0.75rem] text-dim uppercase tracking-[0.06em]">{SLOT_LABEL[d.slot]}</span>
                 <span className="block truncate text-[0.9375rem]">{main.name}</span>
                 <span className="block text-[0.8125rem] text-dim tabular-nums">
-                  {fmtKcal(main.kcal)} kcal · {fmtInt(Number(main.protein))} g prot.
+                  {fmtKcal(main.kcal)} kcal, {fmtInt(Number(main.protein))} g prot.
                 </span>
               </span>
               <button
@@ -122,7 +122,7 @@ export default function DietToday({
       })}
       {missing.length > 0 && missing.length < rows.length && (
         <p className="text-[0.8125rem] text-dim tabular-nums">
-          Falta da dieta: {fmtKcal(left.kcal)} kcal · {fmtInt(left.protein)} g proteína
+          Falta da dieta: {fmtKcal(left.kcal)} kcal, {fmtInt(left.protein)} g proteína
         </p>
       )}
       {missing.length === 0 && (

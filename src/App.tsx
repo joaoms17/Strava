@@ -173,7 +173,7 @@ function Header({ belowSwitcher = false }: { belowSwitcher?: boolean }) {
             onClick={() => navigate('/hoje')}
             className="flex h-11 items-center rounded-xl border border-line bg-surface px-3 text-[0.9375rem] whitespace-nowrap text-eat"
           >
-            Voltar a hoje ›
+            Voltar a hoje
           </button>
         )}
         {(location.startsWith('/hoje') || location.startsWith('/balanco')) && <AskButton />}
