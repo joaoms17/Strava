@@ -217,7 +217,7 @@ export default function Treino() {
 
 
   return (
-    <div className="space-y-4 pt-1">
+    <div className="pc-colunas space-y-4 pt-1">
       {failed && (
         <p className="rounded-xl bg-attn/15 px-3 py-2 text-[0.9375rem] text-attn">
           Sem rede: estes são os treinos da última vez que li.

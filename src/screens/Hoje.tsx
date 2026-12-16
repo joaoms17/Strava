@@ -1026,8 +1026,10 @@ export default function Hoje() {
   })
 
   return (
-    <div className="space-y-4 pt-1">
-      <WeekStrip selected={date} today={today} onPick={pickDay} />
+    <div className="pc-colunas space-y-4 pt-1">
+      <div className="pc-toda">
+        <WeekStrip selected={date} today={today} onPick={pickDay} />
+      </div>
 
       {data.offline && (
         <div

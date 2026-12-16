@@ -121,6 +121,12 @@ const TITLES: [RegExp, string][] = [
   [/^\/definicoes/, 'Definições'],
 ]
 
+// No PC, os separadores principais usam a largura toda (2 colunas); as
+// definições, o arquivo e as listas ficam numa coluna de leitura.
+function pcWidth(location: string): string {
+  return /^\/(hoje|balanco|treino|corpo)(\/|$)/.test(location) ? 'lg:max-w-5xl' : 'lg:max-w-2xl'
+}
+
 function Header({ belowSwitcher = false }: { belowSwitcher?: boolean }) {
   const [location, navigate] = useLocation()
   const { profile } = useProfile()
@@ -134,7 +140,7 @@ function Header({ belowSwitcher = false }: { belowSwitcher?: boolean }) {
 
   return (
     <header
-      className={`mx-auto flex max-w-md items-end justify-between gap-3 px-4 pb-3 ${
+      className={`mx-auto flex max-w-md items-end justify-between gap-3 px-4 pb-3 lg:px-8 ${pcWidth(location)} ${
         belowSwitcher ? 'pt-3' : 'pt-[calc(14px+env(safe-area-inset-top))]'
       }`}
     >
@@ -295,6 +301,7 @@ function PushSync() {
 
 function Shell() {
   const { status, reload, missingMigrations } = useProfile()
+  const [location] = useLocation()
   const { accounts } = useAccounts()
 
   if (status === 'loading') return <div className="min-h-dvh bg-bg" />
@@ -339,11 +346,11 @@ function Shell() {
 
   const loading = <p className="pt-8 text-center text-[0.9375rem] text-dim">A carregar…</p>
   return (
-    <div className="min-h-dvh bg-bg">
+    <div className="min-h-dvh bg-bg lg:pl-60">
       <PeopleSwitcher />
       <Header belowSwitcher={accounts.length >= 2} />
       {/* Espaço em baixo para as últimas linhas nunca ficarem por baixo da barra nem de um aviso. */}
-      <main className="mx-auto max-w-md px-4 pb-48">
+      <main className={`mx-auto max-w-md px-4 pb-48 lg:px-8 lg:pb-16 ${pcWidth(location)}`}>
         <Suspense fallback={loading}>
           <Switch>
             <Route path="/">

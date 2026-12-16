@@ -329,9 +329,9 @@ export default function Balanco() {
   const projectionCard = thisWeek && longo ? <Projecao today={today} data={longo.projection} /> : null
 
   return (
-    <div className="space-y-4 pt-1">
-      {toggle}
-      {header}
+    <div className="pc-colunas space-y-4 pt-1">
+      <div className="pc-toda">{toggle}</div>
+      <div className="pc-toda">{header}</div>
 
       {!hasAny ? (
         <>

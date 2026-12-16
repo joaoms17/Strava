@@ -28,7 +28,11 @@ export function useToast() {
 // folha aberta vão para cima, para não tapar a folha; senão, acima da barra.
 export function useToastPlace(): string {
   const sheetOpen = new URLSearchParams(useSearch()).has('folha')
-  return sheetOpen ? 'top-[calc(12px+env(safe-area-inset-top))]' : 'bottom-[calc(96px+env(safe-area-inset-bottom))]'
+  // No PC (lg) não há barra de baixo: o aviso fica mais em baixo e ao centro da
+  // área ao lado da barra lateral.
+  return sheetOpen
+    ? 'top-[calc(12px+env(safe-area-inset-top))]'
+    : 'bottom-[calc(96px+env(safe-area-inset-bottom))] lg:bottom-8 lg:left-60'
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
