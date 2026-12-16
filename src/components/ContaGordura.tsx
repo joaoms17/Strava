@@ -88,8 +88,8 @@ export default function ContaGordura({ today }: { today: string }) {
         ? 'Bate certo.'
         : gap > 0
           ? early
-            ? 'A balança desceu mais do que as contas: no início sai água, ou o gasto real é maior do que o estimado.'
-            : 'A balança desceu mais do que as contas: o gasto real deve ser maior do que o estimado.'
+            ? 'A balança desceu mais do que as contas: no início sai água, ou o gasto verdadeiro é maior do que o estimado.'
+            : 'A balança desceu mais do que as contas: o gasto verdadeiro deve ser maior do que o estimado.'
           : waterWeek
             ? 'As contas dizem mais do que a balança: é a semana de água do ciclo, que esconde gordura perdida.'
             : 'As contas dizem mais do que a balança: água e sal escondem gordura perdida, ou ficou comida por registar.'
