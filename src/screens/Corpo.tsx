@@ -87,7 +87,7 @@ export default function Corpo() {
   const hasCharts = data.weights.length >= 2 || data.measurements.length > 0 || hasTraining || hasWatch
 
   return (
-    <div className="space-y-4 pt-1">
+    <div className="space-y-4 pt-1 lg:mx-auto lg:max-w-3xl">
       <Resumo data={data} today={today} />
 
       <Ancoras

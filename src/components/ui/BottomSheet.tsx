@@ -130,7 +130,7 @@ export default function BottomSheet({
         ref={panel}
         tabIndex={-1}
         aria-label={typeof title === 'string' ? title : undefined}
-        className="sheet-in absolute inset-x-0 bottom-0 mx-auto flex max-w-md flex-col rounded-t-3xl bg-surface shadow-2xl outline-none"
+        className="sheet-in absolute inset-x-0 bottom-0 mx-auto flex max-w-md flex-col rounded-t-3xl bg-surface shadow-2xl outline-none lg:top-1/2 lg:bottom-auto lg:max-w-xl lg:-translate-y-1/2 lg:rounded-3xl"
         style={{
           // Com o teclado, a folha usa quase toda a área visível (o título fica à vista).
           maxHeight: area ? area.height - (keyboardOpen ? 8 : Math.round(area.height * 0.08)) : '92dvh',
@@ -139,7 +139,7 @@ export default function BottomSheet({
         }}
       >
         <div
-          className="flex shrink-0 cursor-grab justify-center pt-2.5 pb-2 touch-none"
+          className="flex shrink-0 cursor-grab justify-center pt-2.5 pb-2 touch-none lg:invisible lg:pt-2 lg:pb-1"
           onTouchStart={(e) => {
             startY.current = isBusy() ? null : (e.touches[0]?.clientY ?? null)
           }}

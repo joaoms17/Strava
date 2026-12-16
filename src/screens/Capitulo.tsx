@@ -96,7 +96,7 @@ export default function Capitulo({ onOpenTimeline }: { onOpenTimeline?: () => vo
     : undefined
 
   return (
-    <div className="mx-auto max-w-md space-y-6 pt-2">
+    <div className="mx-auto max-w-md space-y-6 pt-2 lg:max-w-2xl">
       <Cartaz
         numero={numero}
         titulo={chapter.title}

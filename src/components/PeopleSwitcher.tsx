@@ -25,7 +25,7 @@ export default function PeopleSwitcher() {
   return (
     <nav
       aria-label="Pessoa"
-      className="mx-auto flex max-w-md gap-1 px-4 pt-[calc(10px+env(safe-area-inset-top))]"
+      className="mx-auto flex max-w-md gap-1 px-4 pt-[calc(10px+env(safe-area-inset-top))] lg:max-w-5xl lg:px-8"
     >
       <SegmentTrack className="flex w-full gap-1">
         {accounts.map((account) => {

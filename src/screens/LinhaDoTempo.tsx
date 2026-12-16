@@ -25,7 +25,7 @@ export default function LinhaDoTempo() {
   if (!loaded) return <p className="pt-8 text-center text-sm text-dim">A carregar…</p>
 
   return (
-    <div className="mx-auto max-w-md space-y-6 pt-2">
+    <div className="mx-auto max-w-md space-y-6 pt-2 lg:max-w-2xl">
       <section className="space-y-2">
         <h2 className="font-display text-lg">A tua linha</h2>
         <ol className="space-y-0">
