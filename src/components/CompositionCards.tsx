@@ -164,7 +164,7 @@ export default function CompositionCards({ rows, scale }: { rows: BodyMeasuremen
             {fmt1(last.c.range.fatKg[1])} kg). A fita erra cerca de ±4 pontos, mas acerta na direção ao longo de semanas.
           </p>
           <p>
-            Entre medições, uma mudança de {fmt1(DETECTABLE_CHANGE_PP)} pontos ou mais já é real; abaixo disso ainda pode ser
+            Entre medições, uma mudança de {fmt1(DETECTABLE_CHANGE_PP)} pontos ou mais já conta; abaixo disso ainda pode ser
             a fita.
           </p>
           {bmi != null && <p className="text-dim">IMC {fmt1(bmi)} (não mede a composição; não é meta).</p>}
