@@ -12,7 +12,7 @@ export default function ParaEstaSemana({ action, onOpenDay }: { action: WeekActi
       <p className="text-[0.9375rem] text-dim">{action.detail}</p>
       {action.date && (
         <button onClick={() => onOpenDay(action.date!)} className="min-h-11 text-[0.9375rem] font-semibold text-eat">
-          Abrir {fmtDayShort(action.date)} ›
+          Abrir {fmtDayShort(action.date)}
         </button>
       )}
     </section>

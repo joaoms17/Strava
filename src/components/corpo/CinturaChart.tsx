@@ -89,7 +89,7 @@ export default function CinturaChart({ rows, from, today, week = false }: { rows
               Medir
             </button>
             <Link href="/corpo/medidas" className="flex min-h-12 items-center justify-center rounded-xl border border-line">
-              Histórico ›
+              Histórico
             </Link>
           </div>
         </div>

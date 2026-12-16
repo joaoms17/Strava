@@ -110,7 +110,7 @@ export default function Projecao({
               Desde a semana passada: {note.text}.
             </p>
           )}
-          <p className="pt-1 text-[0.9375rem] font-semibold text-eat">E se…? ›</p>
+          <p className="pt-1 text-[0.9375rem] font-semibold text-eat">E se…?</p>
         </button>
       )}
     </section>

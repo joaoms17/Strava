@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sheetDrag } from '../src/components/ui/BottomSheet'
 import { segment } from '../src/components/ui/Chips'
 import { readFileSync } from 'node:fs'
+import { countStep } from '../src/components/ui/NumeroAnimado'
 
 describe('micro-interações (docs/ux-regras.md)', () => {
   it('a folha segue o dedo para baixo e estica cada vez menos para cima', () => {
@@ -44,5 +45,23 @@ describe('micro-interações (docs/ux-regras.md)', () => {
   it('sem fundo creme no tema claro', () => {
     const css = readFileSync('src/index.css', 'utf8')
     expect(css).not.toMatch(/#f1eee7/i)
+  })
+
+  it('os números contam do valor à vista até ao novo, a abrandar no fim', () => {
+    expect(countStep(1500, 1200, 0)).toBe(1500)
+    expect(countStep(1500, 1200, 1)).toBe(1200)
+    expect(countStep(1500, 1200, 2)).toBe(1200)
+    const half = countStep(0, 100, 0.5)
+    expect(half).toBeGreaterThan(50)
+    expect(half).toBeLessThan(100)
+  })
+
+  it('sem setas de texto nos botões dos ecrãs principais', () => {
+    for (const f of ['src/screens/Hoje.tsx', 'src/screens/Balanco.tsx', 'src/screens/Treino.tsx', 'src/App.tsx']) {
+      // Sem os comentários (lá, «Corpo › Recuperação» é um caminho, não um botão).
+      const src = readFileSync(f, 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}|\/\/.*$/gm, '')
+      expect(src, f).not.toMatch(/[A-Za-zÀ-ú)}] ›/)
+      expect(src, f).not.toMatch(/ →</)
+    }
   })
 })

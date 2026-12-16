@@ -29,6 +29,7 @@ import { DayChips, chip } from '../ui/Chips'
 import ErrorReason from '../ui/ErrorReason'
 import { useWattsChoices } from '../../lib/use-watts'
 import { type Kind, KINDS, toInt, str, Thumbs } from './confirm-workout-comum'
+import Esqueleto from '../ui/Esqueleto'
 
 interface Draft {
   kind: Kind
@@ -289,7 +290,7 @@ export default function ImportConfirm({ id, target }: { id: string; target: stri
       <BottomSheet title="Print do relógio" onClose={sheet.close}>
         <div className="space-y-4 pb-2">
           <Thumbs paths={row.thumb_paths} />
-          <p className="animate-pulse text-[1.0625rem]">A ler o print…</p>
+          <Esqueleto label="A ler o print…" rows={2} />
           <p className="text-[0.875rem] text-dim">Demora 5 a 15 segundos.</p>
           <button onClick={sheet.close} className="min-h-12 w-full rounded-xl border border-line text-[0.9375rem]">
             Fechar, aviso no Hoje quando estiver pronto

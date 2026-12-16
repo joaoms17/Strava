@@ -190,7 +190,7 @@ export default function Capitulo({ onOpenTimeline }: { onOpenTimeline?: () => vo
         </p>
         {onOpenTimeline && (
           <button onClick={onOpenTimeline} className="w-full py-2 text-center text-sm text-accent">
-            Linha do tempo completa →
+            Linha do tempo completa
           </button>
         )}
       </section>

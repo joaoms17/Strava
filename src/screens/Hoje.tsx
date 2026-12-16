@@ -63,6 +63,7 @@ import { hojeActionCard } from '../lib/cartao-hoje'
 import { monthBanner } from '../../api/_lib/rules/mes'
 import { dayBundleArgs, dayBundleMissing, parseDayBundle } from '../lib/dia-pacote'
 import PrevisaoPeso from '../components/PrevisaoPeso'
+import NumeroAnimado from '../components/ui/NumeroAnimado'
 import { SLOPE_DAYS, TREND_DAYS, predictWeight, type PredictionMeal, type WeightPrediction } from '../../api/_lib/rules/previsao-peso'
 
 interface DayData {
@@ -730,8 +731,8 @@ export default function Hoje() {
             <span className="block text-[1rem] font-semibold">Sem registo esta noite</span>
             <span className="block truncate text-[0.875rem] text-dim">
               Última: {last.date === shiftDate(date, -1) ? 'ontem' : weekdayShort(last.date)}
-              {last.sleep_minutes != null ? ` · ${fmtSleep(last.sleep_minutes)}` : ''}
-              {sleepDetail(last) ? ` · ${sleepDetail(last)}` : ''}
+              {last.sleep_minutes != null ? `, ${fmtSleep(last.sleep_minutes)}` : ''}
+              {sleepDetail(last) ? `, ${sleepDetail(last)}` : ''}
             </span>
           </span>
         </div>
@@ -829,7 +830,7 @@ export default function Hoje() {
               ? 'Sem análise (limite da IA)'
               : fromFavorite
                 ? SLOT_LABEL[slot]
-                : `${from ? `de ${from} · ` : ''}${order ? `Pedido para ${order} · ` : ''}${meal.items.map((i) => i.name).join(', ')}`
+                : `${from ? `de ${from}: ` : ''}${order ? `Pedido para ${order}: ` : ''}${meal.items.map((i) => i.name).join(', ')}`
     entries.push({
       at: meal.logged_at,
       key: `m-${meal.id}`,
@@ -903,12 +904,12 @@ export default function Hoje() {
               onClick={() => sheet.open('rever', { id: meal.id })}
               className="-my-1.5 ml-[72px] flex min-h-11 items-center text-[0.875rem] text-eat"
             >
-              Confirma a tua porção ›
+              Confirma a tua porção
             </button>
           )}
           {fresh && analysed && (
             <p className="pl-[72px] text-[0.8125rem] text-dim">
-              acabado de registar ·{' '}
+              acabado de registar.{' '}
               <button
                 className="inline-flex min-h-11 items-center text-eat"
                 onClick={() => void runBusy('A anular…', () => deleteMeal(meal.id, toast))}
@@ -945,7 +946,7 @@ export default function Hoje() {
               {capture.state === 'erro'
                 ? (capture.error ?? 'Não consegui enviar.')
                 : !navigator.onLine
-                  ? 'À espera de rede · fica guardada'
+                  ? 'À espera de rede, fica guardada'
                   : (capture.attempts ?? 0) > 0
                     ? (capture.error ?? RETRY_TEXT)
                     : 'A enviar…'}
@@ -987,8 +988,8 @@ export default function Hoje() {
           </span>
           <span className="flex-1 text-[1rem] font-semibold">
             {workoutTitle(workout)}
-            {workout.minutes != null && ` · ${workout.minutes} min`}
-            {workout.distance_km != null && ` · ${String(workout.distance_km).replace('.', ',')} km`}
+            {workout.minutes != null && `, ${workout.minutes} min`}
+            {workout.distance_km != null && `, ${String(workout.distance_km).replace('.', ',')} km`}
           </span>
           {kcal > 0 && (
             <span className="num shrink-0 text-[1.375rem] text-burn">
@@ -1080,7 +1081,7 @@ export default function Hoje() {
                     ? 'No plano'
                     : `${counted.length === 0 || unknown ? 'Podes comer' : 'Podes comer mais'}${stillCounting > 0 && !unknown ? ' cerca de' : ''}`}
           </p>
-          <p className="label">Ver o plano ›</p>
+          <p className="label">Ver o plano</p>
         </div>
         <p className="mt-0.5 flex items-baseline gap-2">
           <span
@@ -1094,16 +1095,18 @@ export default function Hoje() {
                   : `text-[6rem] font-extrabold ${over && (isToday || dayComplete) ? (grave ? 'text-pain' : 'text-attn') : !isToday ? 'text-ink' : 'text-eat'}`
             } ${isToday && stillCounting && !unknown ? 'opacity-80' : ''}`}
           >
-            {unknown
-              ? '—'
-              : !isToday && !dayComplete
-                ? fmtKcal(kcalIn)
-                : over || inMargin
-                  ? `+${fmtKcal(-leftShown)}`
-                  : fmtKcal(leftShown)}
+            {unknown ? (
+              '—'
+            ) : !isToday && !dayComplete ? (
+              <NumeroAnimado value={kcalIn} format={fmtKcal} />
+            ) : over || inMargin ? (
+              <NumeroAnimado value={-leftShown} format={(n) => `+${fmtKcal(n)}`} />
+            ) : (
+              <NumeroAnimado value={leftShown} format={fmtKcal} />
+            )}
           </span>
           <span className="num text-[1.375rem] text-dim">
-            {inMargin && !unknown && (isToday || dayComplete) ? 'KCAL · DENTRO DA MARGEM' : 'KCAL'}
+            {inMargin && !unknown && (isToday || dayComplete) ? 'KCAL, DENTRO DA MARGEM' : 'KCAL'}
           </span>
         </p>
         {isToday && inMargin && !unknown && (
@@ -1372,7 +1375,7 @@ export default function Hoje() {
             data.deleted.map((meal) => (
               <div key={meal.id} className="flex items-center justify-between rounded-xl bg-surface2 px-3 py-2 text-[0.9375rem]">
                 <span className="min-w-0 truncate text-dim">
-                  {timeOf(meal.logged_at)} · {meal.items.map((i) => i.name).join(', ') || 'Refeição'}
+                  {timeOf(meal.logged_at)} {meal.items.map((i) => i.name).join(', ') || 'Refeição'}
                 </span>
                 <BusyButton
                   busy="A repor…"
@@ -1434,9 +1437,9 @@ export default function Hoje() {
             ) : (
               <p className="tabular-nums">
                 Comeste {fmtKcal(kcalIn)}&nbsp;kcal
-                {isToday && state === 'dentro' && <> · Podes comer mais {fmtKcal(leftShown)}&nbsp;kcal</>}
-                {inMargin && <> · {fmtKcal(-leftShown)}&nbsp;kcal acima do plano, no alvo</>}
-                {over && <> · Passaste {fmtKcal(-leftShown)}&nbsp;kcal do plano</>}
+                {isToday && state === 'dentro' && <>. Podes comer mais {fmtKcal(leftShown)}&nbsp;kcal</>}
+                {inMargin && <>, {fmtKcal(-leftShown)}&nbsp;kcal acima do plano, no alvo</>}
+                {over && <>. Passaste {fmtKcal(-leftShown)}&nbsp;kcal do plano</>}
               </p>
             )}
             {week && weekText && (
@@ -1449,15 +1452,15 @@ export default function Hoje() {
             )}
             {!unknown && (
               <p className="text-dim tabular-nums">
-                <span className="text-protein">Proteína {fmtInt(proteinIn)} de {fmtInt(profile.protein_g)} g</span> ·
-                Hidratos {fmtInt(carbsIn)} g · Gordura {fmtInt(fatIn)} g
+                <span className="text-protein">Proteína {fmtInt(proteinIn)} de {fmtInt(profile.protein_g)} g</span>,
+                hidratos {fmtInt(carbsIn)} g, gordura {fmtInt(fatIn)} g
               </p>
             )}
             {workoutKcals.length > 0 && (
               <ul className="space-y-1 text-dim">
                 {workoutKcals.map(({ workout, kcal }) => (
                   <li key={workout.id} className="tabular-nums">
-                    {workoutTitle(workout)} · {workout.kcal_estimated ? '≈ ' : ''}+{fmtKcal(kcal)}&nbsp;kcal{' '}
+                    {workoutTitle(workout)}: {workout.kcal_estimated ? '≈ ' : ''}+{fmtKcal(kcal)}&nbsp;kcal{' '}
                     {workout.type === 'bike' && workout.watts != null
                       ? `pela potência (${workout.watts} W × ${workout.minutes} min)`
                       : workout.type === 'strength'
@@ -1642,7 +1645,7 @@ function NextStepCard({
           <p className="text-[1.0625rem]">
             {measureDaysSince == null
               ? `Mede ${female ? 'a cintura, a anca e o pescoço' : 'a cintura e o pescoço'}: 2 minutos com uma fita métrica chegam para estimar a gordura e a massa magra.`
-              : `Medições: há ${measureDaysSince} dias · 2 minutos.`}
+              : `Medições: há ${measureDaysSince} dias. São 2 minutos.`}
           </p>
           <div className="flex items-center gap-2">
             <button onClick={onMeasure} className={`${STEP_CTA} flex-1`}>
@@ -1678,7 +1681,7 @@ function NextStepCard({
               return (
                 <div key={meal.id} className="flex min-h-12 items-center gap-2">
                   <span className="min-w-0 flex-1 truncate text-[0.9375rem]">
-                    {timeOf(meal.logged_at)} · {SLOT_LABEL[meal.slot ?? slotOf(new Date(meal.logged_at))]}
+                    {timeOf(meal.logged_at)} {SLOT_LABEL[meal.slot ?? slotOf(new Date(meal.logged_at))]}
                   </span>
                   {analysing ? (
                     <span className="text-[0.875rem] text-dim">A analisar…</span>

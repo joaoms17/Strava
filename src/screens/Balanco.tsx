@@ -260,7 +260,7 @@ export default function Balanco() {
       <div className="flex items-baseline justify-between gap-2">
         <p className="label">A semana passada</p>
         <button onClick={() => setMonday(shiftDate(monday, -7))} className="min-h-11 text-[0.9375rem] text-eat">
-          Ver a semana ›
+          Ver a semana
         </button>
       </div>
       {reviewLines(lastWeek)}
@@ -345,7 +345,7 @@ export default function Balanco() {
             </p>
             {thisWeek && data.firstDate != null && !lastWeekCard && (
               <button onClick={() => setMonday(shiftDate(monday, -7))} className="min-h-11 text-eat">
-                Ver a semana passada ›
+                Ver a semana passada
               </button>
             )}
           </div>
@@ -393,7 +393,7 @@ export default function Balanco() {
                     onClick={() => openDay(date)}
                     className="min-h-11 rounded-full border border-line px-3 whitespace-nowrap text-eat"
                   >
-                    {weekdayShort(date)} {Number(date.slice(8))} ›
+                    {weekdayShort(date)} {Number(date.slice(8))}
                   </button>
                 ))}
               </div>
@@ -461,7 +461,7 @@ export default function Balanco() {
           </button>
 
           <button onClick={() => setDetails(!details)} className="min-h-11 text-[0.9375rem] text-dim">
-            {details ? 'Esconder detalhes' : 'Ver detalhes ›'}
+            {details ? 'Esconder detalhes' : 'Ver detalhes'}
           </button>
 
           {details && (
@@ -472,13 +472,13 @@ export default function Balanco() {
                     Proteína média {fmtInt(averages.protein)}{NBSP}g por dia (meta {fmtInt(profile.protein_g)}{NBSP}g)
                   </p>
                   <p className="text-dim">
-                    Hidratos {fmtInt(averages.carbs)}{NBSP}g · Gordura {fmtInt(averages.fat)}{NBSP}g por dia (média)
+                    Hidratos {fmtInt(averages.carbs)}{NBSP}g, gordura {fmtInt(averages.fat)}{NBSP}g por dia (média)
                   </p>
                 </>
               )}
               <p>
-                Treino: {sessions} {sessions === 1 ? 'sessão' : 'sessões'} · {fmtInt(minutes)}{NBSP}min
-                {trainingKcal > 0 && <span className="text-burn"> · +{fmtKcal(trainingKcal)}{NBSP}kcal do treino</span>}
+                Treino: {sessions} {sessions === 1 ? 'sessão' : 'sessões'}, {fmtInt(minutes)}{NBSP}min
+                {trainingKcal > 0 && <span className="text-burn">, +{fmtKcal(trainingKcal)}{NBSP}kcal do treino</span>}
               </p>
               {exp.tdeeFrozen != null && !exp.learning ? (
                 <p>

@@ -39,6 +39,7 @@ import { SLOTS, SLOT_LABEL, slotOf } from '../../../api/_lib/rules/momentos'
 import { canChangePortion, factorOf, joinNames, sameFactor, slotScope, slotScopeLabel, splitText } from '../../../api/_lib/rules/porcoes'
 import { orderSplitHint } from '../../../api/_lib/rules/pedido'
 import type { Meal, MealItem, Slot } from '../../lib/types'
+import Esqueleto from '../ui/Esqueleto'
 
 const MAIN_SLOTS: Slot[] = ['pequeno_almoco', 'almoco', 'jantar']
 type Mode = 'view' | 'favorite' | 'when' | 'correct' | 'write' | 'share'
@@ -625,13 +626,13 @@ export default function MealSheet() {
 
         {(retryingNow || (current.status === 'a_analisar' && !stuck)) && (
           <div className="space-y-3">
-            <p className="animate-pulse text-[1.0625rem]">A analisar…</p>
+            <Esqueleto label="A analisar…" rows={Math.min(4, Math.max(2, current.items.length || 3))} />
             <p className="text-[0.8125rem] text-dim">Os números chegam sozinhos. Podes fechar e continuar.</p>
             <AvisarAnalise className="-mt-2" />
             {goingTo.length > 0 && (
               <p className="text-[0.8125rem] text-dim">
                 Depois vai também para {joinNames(goingTo.map((p) => p.name))}
-                {goingSplit ? ` · ${goingSplit}` : ''}.
+                {goingSplit ? `, ${goingSplit}` : ''}.
               </p>
             )}
             <button onClick={() => sheet.open('nota', { id: current.id })} className={`${secondary} w-full`}>
@@ -728,8 +729,8 @@ export default function MealSheet() {
                 {fmtKcal(totals.kcal)} kcal
               </p>
               <p className="text-[0.9375rem] text-dim tabular-nums">
-                <span className={proteinOk ? 'text-protein' : ''}>Proteína {fmtInt(totals.protein)} g</span> · Hidratos{' '}
-                {fmtInt(totals.carbs)} g · Gordura {fmtInt(totals.fat)} g
+                <span className={proteinOk ? 'text-protein' : ''}>Proteína {fmtInt(totals.protein)} g</span>, hidratos{' '}
+                {fmtInt(totals.carbs)} g, gordura {fmtInt(totals.fat)} g
               </p>
             </div>
             {current.model_reserve && current.deleted_at == null && !reanalysing && (
@@ -778,7 +779,7 @@ export default function MealSheet() {
                           }}
                           className="min-h-11 text-[0.9375rem] text-eat"
                         >
-                          ou partilha a meias ›
+                          ou partilha a meias
                         </button>
                       )}
                     </div>

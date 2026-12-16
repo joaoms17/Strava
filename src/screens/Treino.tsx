@@ -235,7 +235,7 @@ export default function Treino() {
               ? 'A ler o print do relógio…'
               : row.status === 'erro'
                 ? 'Não consegui ler um print. Toca para ver.'
-                : 'Print lido · falta confirmar'}
+                : 'Print lido, falta confirmar'}
           </span>
           <Icon name="chevron" size={20} />
         </button>
