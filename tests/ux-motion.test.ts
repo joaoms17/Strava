@@ -3,6 +3,7 @@ import { sheetDrag } from '../src/components/ui/BottomSheet'
 import { segment } from '../src/components/ui/Chips'
 import { readFileSync } from 'node:fs'
 import { countStep } from '../src/components/ui/NumeroAnimado'
+import { flipOffset } from '../src/lib/movimento-lista'
 
 describe('micro-interações (docs/ux-regras.md)', () => {
   it('a folha segue o dedo para baixo e estica cada vez menos para cima', () => {
@@ -63,5 +64,11 @@ describe('micro-interações (docs/ux-regras.md)', () => {
       expect(src, f).not.toMatch(/[A-Za-zÀ-ú)}] ›/)
       expect(src, f).not.toMatch(/ →</)
     }
+  })
+
+  it('uma linha que muda de lugar parte de onde estava; sem mexer, não anima', () => {
+    expect(flipOffset(120, 40)).toBe(80)
+    expect(flipOffset(40, 120)).toBe(-80)
+    expect(flipOffset(40, 40.5)).toBeNull()
   })
 })

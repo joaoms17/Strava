@@ -64,6 +64,7 @@ import { monthBanner } from '../../api/_lib/rules/mes'
 import { dayBundleArgs, dayBundleMissing, parseDayBundle } from '../lib/dia-pacote'
 import PrevisaoPeso from '../components/PrevisaoPeso'
 import NumeroAnimado from '../components/ui/NumeroAnimado'
+import { useListMotion } from '../lib/movimento-lista'
 import { SLOPE_DAYS, TREND_DAYS, predictWeight, type PredictionMeal, type WeightPrediction } from '../../api/_lib/rules/previsao-peso'
 
 interface DayData {
@@ -254,6 +255,10 @@ export default function Hoje() {
   const now = new Date()
   const today = nutritionalDay(now, profile.nutrition_day_cutoff_hour)
   const date = params.date && params.date <= today ? params.date : today
+  // A lista do dia: linhas que mudam de hora deslizam, as apagadas saem e as
+  // repostas voltam ao mesmo sítio (lib/movimento-lista.ts).
+  const listRef = useRef<HTMLDivElement>(null)
+  useListMotion(listRef, date)
   const isToday = date === today
   const [data, setData] = useState<DayData | null>(null)
   const [planOpen, setPlanOpen] = useState(false)
@@ -1340,7 +1345,13 @@ export default function Hoje() {
             <p className="label">O dia</p>
             {isToday && <Sequencia today={today} />}
           </div>
-          <div className="-mx-2 divide-y divide-line/60">{entries.map((e) => <div key={e.key}>{e.node}</div>)}</div>
+          <div ref={listRef} className="relative -mx-2 divide-y divide-line/60">
+            {entries.map((e) => (
+              <div key={e.key} data-flip-key={e.key}>
+                {e.node}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
