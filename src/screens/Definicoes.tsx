@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import SegmentTrack from '../components/ui/SegmentTrack'
 import { Link } from 'wouter'
 import { supabase } from '../lib/supabase'
 import { useProfile, useReadyProfile } from '../lib/profile'
@@ -12,7 +13,7 @@ import PeopleSettings from '../components/PeopleSettings'
 import AtalhoSaude from '../components/AtalhoSaude'
 import Notificacoes from '../components/Notificacoes'
 import { signOutCurrent } from '../lib/accounts'
-import { SEGMENT_TRACK, segment } from '../components/ui/Chips'
+import { segment } from '../components/ui/Chips'
 import { campoMudou, lerPotencias, potenciasMudaram, usaBicicleta } from '../lib/definicoes'
 
 interface Field {
@@ -159,13 +160,13 @@ function Toggle({ label, help, value, onChange }: { label: string; help?: string
 
 function Choice<T extends string>({ options, value, onChange }: { options: [T, string][]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className={`grid ${SEGMENT_TRACK} text-[0.9375rem]`} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <SegmentTrack className="grid text-[0.9375rem]" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map(([id, label]) => (
         <button key={id} onClick={() => onChange(id)} aria-pressed={value === id} className={`min-h-11 rounded-lg ${segment(value === id)}`}>
           {label}
         </button>
       ))}
-    </div>
+    </SegmentTrack>
   )
 }
 

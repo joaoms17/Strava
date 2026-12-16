@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SegmentTrack from '../ui/SegmentTrack'
 import BottomSheet from '../ui/BottomSheet'
 import Icon from '../ui/Icon'
 import MealHistoryList, { type HistoryMeal } from '../MealHistoryList'
@@ -19,7 +20,7 @@ import { addOption } from '../../../api/_lib/rules/dieta'
 import { peekDietDraft, saveDietDraft } from '../../lib/diets'
 import { mealTotals } from '../../../api/_lib/rules/meal-totals'
 import { SLOTS, SLOT_LABEL } from '../../../api/_lib/rules/momentos'
-import { SEGMENT_TRACK, chip, segment as segmentStyle } from '../ui/Chips'
+import { chip, segment as segmentStyle } from '../ui/Chips'
 import type { MealItem, Slot } from '../../lib/types'
 
 type Mode = 'escrever' | 'receita' | 'refeicao'
@@ -273,11 +274,11 @@ export default function NewFavoriteSheet() {
   return (
     <BottomSheet title="Nova favorita" onClose={sheet.close} footer={footer ?? undefined}>
       <div className="space-y-4 pb-2">
-        <div className={`grid grid-cols-3 ${SEGMENT_TRACK} text-[0.9375rem]`}>
+        <SegmentTrack className="grid grid-cols-3 text-[0.9375rem]">
           {segment('escrever', 'Escrever')}
           {segment('receita', 'Receita')}
           {segment('refeicao', 'De uma refeição')}
-        </div>
+        </SegmentTrack>
 
         {mode === 'refeicao' ? (
           <>

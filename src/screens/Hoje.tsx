@@ -53,7 +53,8 @@ import AttachPhotoButton from '../components/ui/AttachPhotoButton'
 import { MAX_MEAL_PHOTOS } from '../lib/capture'
 import WeekStrip from '../components/ui/WeekStrip'
 import { mergeSessions } from '../../api/_lib/rules/sessoes'
-import { daySteps } from '../../api/_lib/rules/passos'
+import { daySteps, type DaySteps } from '../../api/_lib/rules/passos'
+import PassosDia from '../components/PassosDia'
 import { proteinPicks } from '../../api/_lib/rules/favoritos'
 import { sharedFrom } from '../../api/_lib/rules/partilha'
 import { orderSplitHint } from '../../api/_lib/rules/pedido'
@@ -86,7 +87,7 @@ interface DayData {
   weighedToday: boolean
   sleep: NightSleep | null
   lastNight: (NightSleep & { date: string }) | null
-  steps: { steps: number; avg: number | null } | null
+  steps: DaySteps | null
   importsToConfirm: string[]
   weightCount: number
   lastMeasureDate: string | null
@@ -358,7 +359,7 @@ export default function Hoje() {
     })[]
     const dayRow = allDays.find((d) => d.date === date)
     const yDay = allDays.find((d) => d.date === yesterday)
-    const healthRows = (health ?? []) as (Partial<NightSleep> & { date: string; steps?: number | null })[]
+    const healthRows = (health ?? []) as (Partial<NightSleep> & { date: string; steps?: number | null; treadmill_km?: number | string | null })[]
     const dayWeights = ((weights ?? []) as WeightRow[]).map((w) => ({ ...w, kg: Number(w.kg) }))
     const latestTdee = tdeeRows?.[0]?.tdee_est != null ? Number(tdeeRows[0].tdee_est) : null
     const next: DayData = {
@@ -390,7 +391,7 @@ export default function Hoje() {
         date,
         healthRows.filter((r) => r.date >= shiftDate(date, -3)),
       ),
-      steps: daySteps(healthRows, date),
+      steps: daySteps(healthRows, date, profile.height_cm),
       expenditure,
       hasAnyWeight: (weightCount ?? 0) > 0,
       hasAnyMeal: (mealCount ?? 0) > 0,
@@ -764,31 +765,13 @@ export default function Hoje() {
       ),
     })
   }
-  // Os passos fecham o dia (hoje, até agora): os do relógio contra a média.
-  if (data.steps) {
-    const { steps, avg } = data.steps
+  // Os passos fecham o dia (hoje, até agora): os do relógio e os da
+  // passadeira contra a média. Hoje aparece sempre, para juntar a passadeira.
+  if (data.steps || isToday) {
     entries.push({
       at: isToday ? new Date().toISOString() : `${date}T23:59:59Z`,
       key: 'passos',
-      node: (
-        <div className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-2">
-          <span className="w-12 shrink-0 font-display text-[0.9375rem] font-semibold tracking-[0.04em] text-dim uppercase">
-            Dia
-          </span>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface2 text-dim">
-            <Icon name="walk" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[1rem] font-semibold">Passos</span>
-            <span className="block truncate text-[0.875rem] text-dim">
-              {[isToday ? 'até agora' : null, avg != null ? `média ${fmtInt(avg)}` : null]
-                .filter(Boolean)
-                .join(' · ') || 'do relógio'}
-            </span>
-          </span>
-          <span className="num shrink-0 text-[1.375rem]">{fmtInt(steps)}</span>
-        </div>
-      ),
+      node: <PassosDia date={date} isToday={isToday} steps={data.steps} heightCm={profile.height_cm ?? null} />,
     })
   }
   for (const w of data.weights) {

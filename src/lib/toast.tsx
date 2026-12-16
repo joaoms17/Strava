@@ -65,10 +65,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
       {toast && (
-        <div role="status" className={`fade-in fixed inset-x-0 z-50 flex justify-center px-4 ${place}`}>
+        <div key={toast.id} role="status" className={`fade-in fixed inset-x-0 z-50 flex justify-center px-4 ${place}`}>
           {/* Escuro nos dois temas (o laranja das ações lê-se a ≥ 5:1); com mais
               de 2 ações (as porções e Anular), as ações vão para uma 2.ª linha. */}
-          <div className="w-full max-w-md rounded-2xl bg-toast px-4 py-1 text-on-toast shadow-lg ring-1 ring-white/10">
+          {/* Um pequeno pulse ao aparecer: a ação ficou feita (docs/ux-regras.md). */}
+          <div className="toast-pop w-full max-w-md rounded-2xl bg-toast px-4 py-1 text-on-toast shadow-lg ring-1 ring-white/10">
             <div className="flex items-center gap-2">
               <p className="min-w-0 flex-1 py-2.5 text-[0.9375rem]">{toast.text}</p>
               {toast.actions.length > 0 && toast.actions.length <= 2 && <div className="-mr-2 flex shrink-0 gap-1">{buttons}</div>}

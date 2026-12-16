@@ -1,7 +1,8 @@
 import { switchTo, useAccounts } from '../lib/accounts'
+import SegmentTrack from './ui/SegmentTrack'
 import { useToast } from '../lib/toast'
 import { BusyButton } from '../lib/busy'
-import { SEGMENT_TRACK, segment } from './ui/Chips'
+import { segment } from './ui/Chips'
 import { switchPath } from '../../api/_lib/rules/pessoas'
 
 // O separador no topo: de quem é a app agora (só aparece com duas ou mais
@@ -26,7 +27,7 @@ export default function PeopleSwitcher() {
       aria-label="Pessoa"
       className="mx-auto flex max-w-md gap-1 px-4 pt-[calc(10px+env(safe-area-inset-top))]"
     >
-      <div className={`flex w-full gap-1 ${SEGMENT_TRACK}`}>
+      <SegmentTrack className="flex w-full gap-1">
         {accounts.map((account) => {
           const active = account.user_id === currentId
           return (
@@ -41,7 +42,7 @@ export default function PeopleSwitcher() {
             </BusyButton>
           )
         })}
-      </div>
+      </SegmentTrack>
     </nav>
   )
 }

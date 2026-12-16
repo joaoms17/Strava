@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import SegmentTrack from '../components/ui/SegmentTrack'
 import { useLocation, useSearch } from 'wouter'
 import { useProfile, useReadyProfile } from '../lib/profile'
 import { useToast } from '../lib/toast'
@@ -37,7 +38,7 @@ import { previousMonth } from '../../api/_lib/rules/mes'
 import ContaGordura from '../components/ContaGordura'
 import Projecao from '../components/Projecao'
 import { mergeSessions } from '../../api/_lib/rules/sessoes'
-import { SEGMENT_TRACK, segment } from '../components/ui/Chips'
+import { segment } from '../components/ui/Chips'
 
 // O lugar de um cartão que ainda vem a caminho, com a altura final (sem saltos).
 function CardSkeleton({ height }: { height: number }) {
@@ -109,7 +110,7 @@ export default function Balanco() {
   const openDay = (date: string) => navigate(date === today ? '/hoje' : `/hoje/${date}`)
 
   const toggle = (
-    <div className={`grid grid-cols-2 ${SEGMENT_TRACK} font-display text-[0.9375rem] font-bold tracking-[0.08em] uppercase`}>
+    <SegmentTrack className="grid grid-cols-2 font-display text-[0.9375rem] font-bold tracking-[0.08em] uppercase">
       {(
         [
           ['semana', 'Semana'],
@@ -125,7 +126,7 @@ export default function Balanco() {
           {label}
         </button>
       ))}
-    </div>
+    </SegmentTrack>
   )
 
   const header = (

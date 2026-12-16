@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import SegmentTrack from '../ui/SegmentTrack'
 import BottomSheet from '../ui/BottomSheet'
 import PersonFields, { EMPTY_PERSON, personPayload } from '../PersonFields'
 import { useSheet } from '../../lib/sheet'
 import { addExisting, createPerson } from '../../lib/accounts'
 import { BusyButton } from '../../lib/busy'
-import { SEGMENT_TRACK, segment as segmentStyle } from '../ui/Chips'
+import { segment as segmentStyle } from '../ui/Chips'
 
 type Mode = 'nova' | 'existente'
 
@@ -68,10 +69,10 @@ export default function PersonSheet() {
       }
     >
       <div className="space-y-4 pb-2">
-        <div className={`grid grid-cols-2 ${SEGMENT_TRACK} text-[0.9375rem]`}>
+        <SegmentTrack className="grid grid-cols-2 text-[0.9375rem]">
           {segment('nova', 'Conta nova')}
           {segment('existente', 'Já tem conta')}
-        </div>
+        </SegmentTrack>
         <p className="text-[0.875rem] text-dim">
           Cada pessoa tem os seus registos (comida, peso, medidas, treinos) e trocas no separador do topo. Também pode
           entrar no telemóvel dela com o mesmo email.
