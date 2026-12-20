@@ -333,3 +333,18 @@ describe('K14: medidas absurdas não dão gordura negativa', () => {
     expect(composition(180, { neck_cm: 38, waist_cm: 90, weight_used_kg: 85 })).not.toBeNull()
   })
 })
+
+describe('targetBodyFatPct', () => {
+  it('usa a %G escolhida em Definições, dentro de 5–40', async () => {
+    const { targetBodyFatPct } = await import('../api/_lib/rules/composicao')
+    expect(targetBodyFatPct('m', { gordura_alvo_pct: 12 })).toBe(12)
+    expect(targetBodyFatPct('f', { gordura_alvo_pct: 22 })).toBe(22)
+  })
+  it('sem escolha (ou fora do normal) fica 15 % nos homens e 25 % nas mulheres', async () => {
+    const { targetBodyFatPct } = await import('../api/_lib/rules/composicao')
+    expect(targetBodyFatPct('m')).toBe(15)
+    expect(targetBodyFatPct('f', {})).toBe(25)
+    expect(targetBodyFatPct('m', { gordura_alvo_pct: 2 })).toBe(15)
+    expect(targetBodyFatPct('m', { gordura_alvo_pct: null })).toBe(15)
+  })
+})

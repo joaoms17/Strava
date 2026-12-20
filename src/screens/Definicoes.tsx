@@ -16,8 +16,12 @@ import { signOutCurrent } from '../lib/accounts'
 import { segment } from '../components/ui/Chips'
 import { campoMudou, lerPotencias, potenciasMudaram, usaBicicleta } from '../lib/definicoes'
 
+// gordura_alvo_pct não é coluna: vive em profile.goals (como o plano).
+type GoalKey = 'gordura_alvo_pct'
+const GOAL_KEYS: readonly string[] = ['gordura_alvo_pct']
+
 interface Field {
-  key: keyof Profile & string
+  key: (keyof Profile & string) | GoalKey
   label: string
   help?: string
   unit?: string
@@ -29,6 +33,14 @@ const GOALS: Field[] = [
   { key: 'height_cm', label: 'Altura', unit: 'cm', min: 120, max: 230 },
   { key: 'birth_year', label: 'Ano de nascimento', min: 1920, max: 2015 },
   { key: 'target_weight_kg', label: 'Peso-meta', unit: 'kg', min: 40, max: 200 },
+  {
+    key: 'gordura_alvo_pct',
+    label: '%G-meta',
+    unit: '%',
+    help: 'Daqui sai a cintura alvo do Corpo. Sem nada, 15 % (25 % nas mulheres).',
+    min: 5,
+    max: 40,
+  },
   {
     key: 'base_kcal',
     label: 'Plano base por dia, sem treino',
@@ -175,8 +187,10 @@ export default function Definicoes() {
   const profile = useReadyProfile()
   const { update } = useProfile()
   const toast = useToast()
+  const stored = (key: Field['key']): unknown =>
+    GOAL_KEYS.includes(key) ? profile.goals?.[key] : profile[key as keyof Profile]
   const initial = (fields: Field[]) =>
-    Object.fromEntries(fields.map((f) => [f.key, profile[f.key] != null ? String(profile[f.key]) : '']))
+    Object.fromEntries(fields.map((f) => [f.key, stored(f.key) != null ? String(stored(f.key)) : '']))
   const [values, setValues] = useState<Record<string, string>>(() => ({ ...initial(GOALS), ...initial(BIKE), ...initial(BODY) }))
   const [watts, setWatts] = useState((profile.bike_watts_options ?? []).join(' · '))
   // Nas mulheres a anca também se mede (decisões 178 e 192).
@@ -218,7 +232,7 @@ export default function Definicoes() {
       alive = false
     }
   }, [profile.bike_watts_options])
-  const dirty = (fields: Field[]) => fields.some((f) => campoMudou(values[f.key], profile[f.key]))
+  const dirty = (fields: Field[]) => fields.some((f) => campoMudou(values[f.key], stored(f.key)))
   const bikeDirty = dirty(BIKE) || potenciasMudaram(watts, profile.bike_watts_options)
 
   // Os interruptores mudam logo; se não gravar, voltam atrás e avisa.
@@ -228,11 +242,20 @@ export default function Definicoes() {
     })
 
   async function saveFields(fields: Field[]) {
-    const patch: Record<string, number | null | number[]> = {}
+    const patch: Record<string, unknown> = {}
+    const goals: Record<string, unknown> = { ...(profile.goals ?? {}) }
+    let goalsChanged = false
     for (const field of fields) {
       const raw = values[field.key]?.trim().replace(',', '.') ?? ''
       if (!raw && field.key === 'birth_year') {
         patch[field.key] = null
+        continue
+      }
+      if (!raw && GOAL_KEYS.includes(field.key)) {
+        if (field.key in goals) {
+          delete goals[field.key]
+          goalsChanged = true
+        }
         continue
       }
       const n = Number(raw)
@@ -240,8 +263,16 @@ export default function Definicoes() {
         toast(`${field.label}: ${raw || 'vazio'}? Parece fora do normal. Confirma.`)
         return
       }
+      if (GOAL_KEYS.includes(field.key)) {
+        if (goals[field.key] !== n) {
+          goals[field.key] = n
+          goalsChanged = true
+        }
+        continue
+      }
       patch[field.key] = n
     }
+    if (goalsChanged) patch.goals = goals
     if (fields === BIKE) {
       const options = lerPotencias(watts)
       if (options.length === 0) {

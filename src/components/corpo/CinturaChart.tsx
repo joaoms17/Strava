@@ -32,7 +32,7 @@ export default function CinturaChart({ rows, from, today, week = false }: { rows
     const height = Number(profile.height_cm ?? 183)
     const target =
       last.neck_cm != null && !wrongWaistSite(last, profile.sex)
-        ? targetWaist(height, Number(last.neck_cm), targetBodyFatPct(profile.sex), profile.sex, last.hips_cm != null ? Number(last.hips_cm) : null)
+        ? targetWaist(height, Number(last.neck_cm), targetBodyFatPct(profile.sex, profile.goals), profile.sex, last.hips_cm != null ? Number(last.hips_cm) : null)
         : null
     const targetCm = target != null && Number.isFinite(target) ? Math.round(target) : null
     const values = shown.map((p) => p.value)

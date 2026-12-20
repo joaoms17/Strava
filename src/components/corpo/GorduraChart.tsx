@@ -53,7 +53,7 @@ export default function GorduraChart({ rows, from, today, week = false }: { rows
     const same = all.filter((p) => sameWaistSite(rows[p.index]!, rows[last.index]!))
     let shown = same.filter((p) => p.date >= from)
     if (shown.length < 2) shown = same.slice(-2)
-    const target = targetBodyFatPct(profile.sex)
+    const target = targetBodyFatPct(profile.sex, profile.goals)
     const values = shown.map((p) => p.value)
     const dataScale = niceScale(Math.min(...values), Math.max(...values), 4, 4)
     const showTarget = dataScale.domain[0] - target <= dataScale.step

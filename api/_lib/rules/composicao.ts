@@ -94,8 +94,11 @@ export function navyBodyFat(
   return 495 / density - 450
 }
 
-// %G de referência para a cintura alvo: 15 % nos homens, 25 % nas mulheres.
-export function targetBodyFatPct(sex: string | null): number {
+// %G alvo para a cintura alvo: a que a pessoa escolheu em Definições
+// (goals.gordura_alvo_pct); sem escolha, 15 % nos homens e 25 % nas mulheres.
+export function targetBodyFatPct(sex: string | null, goals?: Record<string, unknown> | null): number {
+  const chosen = Number(goals?.gordura_alvo_pct)
+  if (goals?.gordura_alvo_pct != null && Number.isFinite(chosen) && chosen >= 5 && chosen <= 40) return chosen
   return sex === 'f' ? 25 : 15
 }
 

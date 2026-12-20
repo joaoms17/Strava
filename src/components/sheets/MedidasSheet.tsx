@@ -354,7 +354,7 @@ export default function MedidasSheet() {
         ? targetWaist(
             height,
             savedNeck,
-            targetBodyFatPct(profile.sex),
+            targetBodyFatPct(profile.sex, profile.goals),
             profile.sex,
             saved.hips_cm != null ? Number(saved.hips_cm) : null,
           )
