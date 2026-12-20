@@ -30,7 +30,7 @@ function waistTarget(profile: Profile, rows: BodyMeasurement[]): number | null {
   const t = targetWaist(
     Number(profile.height_cm ?? 183),
     Number(last.neck_cm),
-    targetBodyFatPct(profile.sex),
+    targetBodyFatPct(profile.sex, profile.goals),
     profile.sex,
     last.hips_cm != null ? Number(last.hips_cm) : null,
   )
