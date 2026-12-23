@@ -13,6 +13,7 @@ export type SheetName =
   | 'pessoa'
   | 'nota'
   | 'barras'
+  | 'livre'
   | 'rever'
   | 'treino'
   | 'registar-treino'
