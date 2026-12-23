@@ -290,7 +290,7 @@ export default function CaptureSheet() {
     )
   }
 
-  function open(name: 'barras' | 'repetir' | 'menu', extra: Record<string, string> = {}) {
+  function open(name: 'barras' | 'repetir' | 'menu' | 'livre', extra: Record<string, string> = {}) {
     sheet.open(name, { ...whenParams(when, today), ...extra })
   }
 
@@ -564,6 +564,7 @@ export default function CaptureSheet() {
               {(
                 [
                   ['barcode', 'Código de barras', () => open('barras', { ler: '1' })],
+                  ['plate', 'Refeição livre, só as kcal', () => open('livre')],
                   ['menu', 'Fotografar um menu', () => open('menu')],
                   ['star', 'Nova favorita', () => sheet.open('nova-favorita')],
                 ] as const

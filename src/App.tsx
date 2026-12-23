@@ -29,6 +29,7 @@ import MealSheet from './components/sheets/MealSheet'
 import GallerySheet from './components/sheets/GallerySheet'
 import RepeatSheet from './components/sheets/RepeatSheet'
 import NoteSheet from './components/sheets/NoteSheet'
+import LivreSheet from './components/sheets/LivreSheet'
 import TreinoSheet from './components/sheets/TreinoSheet'
 import LogWorkoutSheet from './components/sheets/LogWorkoutSheet'
 import JaFizSheet from './components/sheets/JaFizSheet'
@@ -231,6 +232,7 @@ function SheetFor(sheet: ReturnType<typeof useSheet>): ReactNode {
   if (sheet.name === 'pessoa') return <PersonSheet />
   if (sheet.name === 'nota' && sheet.params.get('id')) return <NoteSheet key={sheet.params.get('id')} />
   if (sheet.name === 'barras') return <BarcodeSheet />
+  if (sheet.name === 'livre') return <LivreSheet />
   if (sheet.name === 'menu') return <MenuSheet />
   if (sheet.name === 'rever') return <ReviewSheet />
   if (sheet.name === 'treino') return <TreinoSheet />
