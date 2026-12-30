@@ -13,6 +13,7 @@ import { emitDataChanged } from '../../lib/events'
 import { signedUrls } from '../../lib/photos'
 import { MAX_MEAL_PHOTOS } from '../../lib/capture'
 import AttachPhotoButton from '../ui/AttachPhotoButton'
+import PhotoViewer from '../ui/PhotoViewer'
 import PerguntasIA from '../PerguntasIA'
 import ItemList from '../ItemList'
 import Icon from '../ui/Icon'
@@ -55,6 +56,7 @@ export default function MealSheet() {
   const id = sheet.params.get('id')
   const [meal, setMeal] = useState<Meal | null | undefined>(undefined)
   const [photos, setPhotos] = useState<string[]>([])
+  const [viewer, setViewer] = useState<{ start: number; origin: { x: number; y: number } } | null>(null)
   const [favoriteId, setFavoriteId] = useState<string | null>(null)
   const [suggest, setSuggest] = useState(false)
   const [items, setItems] = useState<MealItem[]>([])
@@ -609,15 +611,24 @@ export default function MealSheet() {
         )}
         {photos.length > 0 && (
           <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4">
-            {photos.map((url) => (
-              <img
+            {photos.map((url, i) => (
+              <button
                 key={url}
-                src={url}
-                alt=""
-                className={`h-60 shrink-0 snap-center rounded-2xl object-cover ${photos.length > 1 ? 'w-[85%]' : 'w-full'}`}
-              />
+                type="button"
+                aria-label={photos.length > 1 ? `Ver foto ${i + 1} em ecrã inteiro` : 'Ver foto em ecrã inteiro'}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  setViewer({ start: i, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })
+                }}
+                className={`h-60 shrink-0 snap-center overflow-hidden rounded-2xl ${photos.length > 1 ? 'w-[85%]' : 'w-full'}`}
+              >
+                <img src={url} alt="" className="h-full w-full object-cover" />
+              </button>
             ))}
           </div>
+        )}
+        {viewer && photos.length > 0 && (
+          <PhotoViewer urls={photos} start={Math.min(viewer.start, photos.length - 1)} origin={viewer.origin} onClose={() => setViewer(null)} />
         )}
         {current.raw_text && current.input_type !== 'favorite' && (
           <p className="text-[0.9375rem] text-dim">«{current.raw_text}»</p>
