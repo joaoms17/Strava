@@ -25,7 +25,7 @@ function useVisibleArea(): { top: number; height: number } | null {
 // ecrã. Fechar pelo botão tira essa entrada. Seguro com o StrictMode: a
 // entrada só sai se a folha não voltar a montar logo a seguir.
 let localSheetSeq = 0
-function useBackCloses(enabled: boolean, onClose: () => void) {
+export function useBackCloses(enabled: boolean, onClose: () => void) {
   const closeRef = useRef(onClose)
   useEffect(() => {
     closeRef.current = onClose
